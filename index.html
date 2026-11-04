@@ -739,6 +739,12 @@ html.fitpage #view .cal{grid-template-rows:auto repeat(var(--rows,5),minmax(40px
 .gsteps i{flex:1;height:2px;background:var(--line);border-radius:2px;min-width:8px}.gsteps i.on{background:var(--primary)}
 .guide p{margin:0;font-size:13px}
 .ssobox{display:flex;flex-direction:column;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px}.dgh{margin:10px 2px 2px;font-family:var(--f-display);font-size:14px;font-weight:500;color:var(--accent)}
+
+.emp{display:flex;flex-direction:column;gap:6px}.emp-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.emp-opts button{border:1.5px solid var(--line);background:var(--field);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink);cursor:pointer;min-width:0}.emp-opts b{font-size:13px;font-weight:600;text-align:center;line-height:1.25}.emp-opts small{font-size:10.5px;color:var(--muted)}
+.emp-opts button.on{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 25%,transparent)}.emp-opts button.on b{color:var(--accent)}
+.emp-tip{display:flex;flex-wrap:wrap;gap:6px}
+.ex-tag{border:1px dashed var(--line);background:none;border-radius:10px;padding:4px 8px;font-size:11.5px;color:var(--muted);text-align:left;cursor:pointer}.ex-tag.on{border-style:solid;border-color:var(--primary);background:var(--soft);color:var(--good)}
 </style>
 
 <div class="wrap">
@@ -775,10 +781,16 @@ const TAX_RULES={
 function taxRule(y){const ys=Object.keys(TAX_RULES).map(Number).sort((a,b)=>a-b);const k=Math.min(ys[ys.length-1],Math.max(ys[0],y));return Object.assign({y:k,exact:k===y},TAX_RULES[k])}
 const BRACKETS=[[0,150000,0],[150000,300000,.05],[300000,500000,.10],[500000,750000,.15],[750000,1000000,.20],[1000000,2000000,.25],[2000000,5000000,.30],[5000000,Infinity,.35]];
 const TAXTYPES={'401':'40(1) เงินเดือน/ค่าจ้างจากนายจ้าง','402':'40(2) ค่าจ้างทั่วไป/เวรนอก','none':'ไม่นำมาคิดภาษี'};
-const GROUPS={in:[['work','รายได้จากการทำงาน'],['asset','รายได้จากสินทรัพย์'],['other','รายได้อื่นๆ']],ex:[['var','ค่าใช้จ่ายผันแปร'],['fixed','ค่าใช้จ่ายคงที่'],['save','ออมและลงทุน']]};
+const GROUPS={in:[['work','รายได้จากการทำงาน'],['gov','ราชการ / สธ.'],['asset','รายได้จากสินทรัพย์'],['other','รายได้อื่นๆ']],ex:[['var','ค่าใช้จ่ายผันแปร'],['fixed','ค่าใช้จ่ายคงที่'],['save','ออมและลงทุน']]};
 const C=(t,g,id,name,icon,x)=>Object.assign({t,g,id,name,icon},x||{});
 const DEFAULT_CATS=[
-  C('in','work','salary','เงินเดือน','banknote',{tax:'401',slip:true}),C('in','work','side','ค่าจ้าง / เวรนอก','briefcase',{tax:'402'}),C('in','work','ot','ค่าล่วงเวลา','clock',{tax:'401'}),
+  C('in','work','salary','เงินเดือน','banknote',{tax:'401',slip:true}),
+  C('in','gov','g_pos','เงินประจำตำแหน่ง','award',{tax:'401'}),C('in','gov','g_pts','ค่าตอบแทน พ.ต.ส.','heart-pulse',{tax:'401'}),
+  C('in','gov','g_ot','ค่าตอบแทนนอกเวลาราชการ','clock',{tax:'401'}),C('in','gov','g_f11','ค่าตอบแทนพื้นที่ / ฉ.11','trees',{tax:'401'}),
+  C('in','gov','g_p4p','ค่าตอบแทน P4P','target',{tax:'401'}),C('in','gov','g_cost','เงินค่าครองชีพ (ค.ช.ค.)','coins',{tax:'401'}),
+  C('in','gov','g_rent','ค่าเช่าบ้านข้าราชการ','house',{tax:'none'}),C('in','gov','g_edu','เงินช่วยเหลือการศึกษาบุตร','graduation-cap',{tax:'none'}),
+  C('in','gov','g_med','เบิกค่ารักษาพยาบาล','stethoscope',{tax:'none'}),C('in','gov','g_trip','เบี้ยเลี้ยง / ค่าเดินทางไปราชการ','bus',{tax:'none'}),
+  C('in','gov','g_lect','ค่าวิทยากร / ค่าตอบแทนกรรมการ','book',{tax:'402'}),C('in','gov','g_gpf','เงินคืน กบข. / บำเหน็จ','piggy-bank',{tax:'none'}),C('in','work','side','ค่าจ้าง / เวรนอก','briefcase',{tax:'402'}),C('in','work','ot','ค่าล่วงเวลา','clock',{tax:'401'}),
   C('in','work','bonus','โบนัส','banknote',{tax:'401'}),C('in','work','commission','คอมมิชชัน','percent',{tax:'401'}),
   C('in','work','extra','เงินเพิ่มพิเศษ','sparkles',{tax:'401'}),C('in','work','wother','อื่นๆ จากงาน','wallet',{tax:'401'}),
   C('in','asset','invest','ดอกเบี้ย','hand-coins',{tax:'none'}),C('in','asset','div','เงินปันผล','coins',{tax:'none'}),
@@ -788,13 +800,15 @@ const DEFAULT_CATS=[
   C('ex','var','food','อาหาร','utensils'),C('ex','var','util','สาธารณูปโภค','zap'),C('ex','var','travel','ค่าเดินทาง / น้ำมัน','bus'),
   C('ex','var','beauty','เสริมสวย','sparkles'),C('ex','var','fun','นันทนาการ','film'),C('ex','var','health','ค่ารักษาพยาบาล','stethoscope'),
   C('ex','var','household','ของใช้ในครอบครัว','shopping-basket'),C('ex','var','family','ค่าใช้จ่ายของพ่อแม่','users'),
-  C('ex','var','kid','ค่าใช้จ่ายบุตร','baby'),C('ex','var','work','ชุดพยาบาล / อุปกรณ์ / อบรม','shirt'),
+  C('ex','var','kid','ค่าใช้จ่ายบุตร','baby'),C('ex','var','g_license','ต่อใบอนุญาตฯ / สภาการพยาบาล','award'),C('ex','var','work','ชุดพยาบาล / อุปกรณ์ / อบรม','shirt'),
   C('ex','var','shop','ช้อปปิ้ง','shopping-bag'),C('ex','var','it','IT / มือถือ','laptop'),C('ex','var','tax','ภาษี','receipt'),
   C('ex','var','souvenir','ของฝาก','gift'),C('ex','var','d_don','บริจาค','heart',{ded:'donate'}),
   C('ex','var','d_don2','บริจาคการศึกษา / รพ.รัฐ','heart-handshake',{ded:'donate2'}),C('ex','var','other','อื่นๆ','tag'),
   C('ex','fixed','home','ค่าผ่อน / เช่าบ้าน / หอพัก','house'),C('ex','fixed','loan','ค่าผ่อนรถ','car'),
   C('ex','fixed','install','ค่าผ่อนสินค้า','smartphone'),C('ex','fixed','card','บัตรเครดิต / สินเชื่อ','credit-card'),
   C('ex','fixed','edu','ค่าผ่อน กยศ.','graduation-cap'),C('ex','fixed','coop','หนี้สหกรณ์','landmark'),
+  C('ex','fixed','g_funeral','ฌาปนกิจสงเคราะห์ (ฌกส.)','heart-handshake'),C('ex','fixed','g_gsb','เงินกู้สวัสดิการ ออมสิน / ธอส.','landmark'),
+  C('ex','fixed','g_quarter','ค่าบ้านพัก / แฟลต รพ.','key-round'),C('ex','fixed','g_assoc','ค่าสมาชิกสมาคม / ชมรม','users'),C('ex','fixed','g_groupins','ประกันกลุ่ม / อุบัติเหตุ','shield'),
   C('ex','fixed','phone','ค่าโทรศัพท์ / อินเทอร์เน็ต','wifi'),C('ex','fixed','d_life','เบี้ยประกันชีวิต','shield',{ded:'life'}),
   C('ex','fixed','d_health','เบี้ยประกันสุขภาพ','heart-pulse',{ded:'health'}),C('ex','fixed','d_ph','ประกันสุขภาพพ่อแม่','shield-plus',{ded:'parentsHealth'}),
   C('ex','fixed','d_home','ดอกเบี้ยเงินกู้บ้าน','key-round',{ded:'home'}),C('ex','fixed','fother','อื่นๆ','tag'),
@@ -956,7 +970,7 @@ function earnCalc(key){
     if(w)workDays++;if(w>=2)doubles++;}
   const salE=mo.entries.filter(e=>e.t==='in'&&e.cat==='salary');const slips=salE.filter(e=>e.slip);
   const salary=salE.length?sum(salE.map(e=>num(e.amt))):(mo.salary!=null&&mo.salary!==''?num(mo.salary):num(S.salary));
-  const allow=sum(S.allowances.map(a=>num(a.amount)));
+  const allow=sum(S.allowances.map(a=>num(a.amount)));const allowEx=sum(S.allowances.filter(a=>a.ex).map(a=>num(a.amount)));
   let x401=0,x402=0,xNone=0,whE=0,exp=0;const byCat={},ded={},byGroup={var:0,fixed:0,save:0},inGroup={};
   for(const e of mo.entries){const a=num(e.amt);
     if(e.t==='in'&&e.cat==='salary'){whE+=num(e.wh);inGroup.work=(inGroup.work||0)+a;
@@ -971,7 +985,7 @@ function earnCalc(key){
   const shift=s401+s402;
   const gross=salary+allow+shift+x401+x402+xNone;
   const net=gross-sso-pvd-withheld-fixDed;
-  return {salE:salE.length,slipSso,slipPvd,fixDed,key,y,m,mo,otShiftN,salary,allow,s401,s402,shift,ot,otIn,otOut,otHrs,hours,workDays,doubles,counts,x401,x402,xNone,whE,withheld,exp,byCat,byGroup,inGroup,ded,sso,pvd,gross,net,left:net-exp,
+  return {allowEx,salE:salE.length,slipSso,slipPvd,fixDed,key,y,m,mo,otShiftN,salary,allow,s401,s402,shift,ot,otIn,otOut,otHrs,hours,workDays,doubles,counts,x401,x402,xNone,whE,withheld,exp,byCat,byGroup,inGroup,ded,sso,pvd,gross,net,left:net-exp,
     hasShift:Object.keys(mo.shifts).some(d=>(mo.shifts[d]||[]).length)};
 }
 const PAY_ITEMS=[['salary','เงินเดือน'],['allow','เงินเพิ่ม (พ.ต.ส./ใบประกอบ)'],['shift','ค่าเวร'],['ot','OT / งานนอก']];
@@ -998,7 +1012,7 @@ function taxCalc(y,extra){
   extra=extra||{};const T=taxP(y);const mons=[];for(let m=1;m<=12;m++)mons.push(monthCalc(mkey(y,m)));
   const ws=mons.filter(c=>c.hasShift);const a401=ws.length?sum(ws.map(c=>c.s401))/ws.length:0;const a402=ws.length?sum(ws.map(c=>c.s402))/ws.length:0;
   let inc401=0,inc402=0,sso=0,pvd=0,wh=0,proj=0,salaryAll=0,exempt=0;const auto={};const mrows=[];const R=taxRule(y);
-  for(const c of mons){salaryAll+=c.salary+c.allow;let i1=c.salary+c.allow+c.x401,i2=c.x402,pj=false;
+  for(const c of mons){const ax=(c.earn||c).allowEx||0;salaryAll+=c.salary+c.allow-ax;let i1=c.salary+c.allow-ax+c.x401,i2=c.x402,pj=false;exempt+=ax;
     if(c.hasShift){i1+=c.s401;i2+=c.s402}else if(T.project&&ws.length){i1+=a401;i2+=a402;proj++;pj=true}
     inc401+=i1;inc402+=i2;exempt+=c.xNone||0;mrows.push({m:c.m,key:c.key,i1,i2,pj,real:c.hasShift,wh:c.withheld,whE:c.whE||0});
     sso+=c.sso;pvd+=c.pvd;wh+=c.withheld;for(const k in c.ded)auto[k]=(auto[k]||0)+c.ded[k]}
@@ -1492,8 +1506,11 @@ function debtRow(x){const f=(n,v,ph,lab)=>`<label class="dfl"><span>${lab}</span
 
 
 const DED_QUICK=['สหกรณ์ออมทรัพย์','ค่าสาธารณูปโภค','เงินกู้ / ผ่อนชำระ','รายการหักอื่น'];
+const DED_QUICK_GOV=['ฌาปนกิจสงเคราะห์','สหกรณ์ออมทรัพย์สาธารณสุข','ค่าบ้านพัก / แฟลต','เงินกู้ ออมสิน / ธอส.','รายการหักอื่น'];
+const EMP_TYPES=[['gov','ข้าราชการ','สธ. / กบข.'],['moph','พนักงาน / ลูกจ้าง สธ.','ประกันสังคม'],['pvt','เอกชน','ประกันสังคม']];
+const GOV_ALLOW=[['ค่าตอบแทน พ.ต.ส.',0],['เงินประจำตำแหน่ง',0],['เงินค่าครองชีพ (ค.ช.ค.)',0],['ค่าตอบแทนพื้นที่ / ฉ.11',0],['ค่าเช่าบ้านข้าราชการ',1]];
 function dedRows(cls){return S.deductions.map(x=>`<div class="${cls}"><input data-ded="name" data-id="${x.id}" value="${esc(x.name)}" placeholder="ชื่อรายการหัก" aria-label="ชื่อรายการหัก"><input class="num" data-ded="amount" data-id="${x.id}" inputmode="decimal" value="${x.amount||''}" placeholder="0" aria-label="จำนวนเงินที่หัก"><button class="icon-btn" data-act="del-ded" data-id="${x.id}" aria-label="ลบรายการหัก">×</button></div>`).join('')}
-function dedQuick(){const have=S.deductions.map(x=>x.name);return `<div class="ded-quick">${DED_QUICK.filter(n=>n==='รายการหักอื่น'||!have.includes(n)).map(n=>`<button class="btn sm" data-act="add-ded" data-name="${n}">+ ${n}</button>`).join('')}</div>`}
+function dedQuick(){const have=S.deductions.map(x=>x.name);return `<div class="ded-quick">${(S.empType==='gov'?DED_QUICK_GOV:DED_QUICK).filter(n=>n==='รายการหักอื่น'||!have.includes(n)).map(n=>`<button class="btn sm" data-act="add-ded" data-name="${n}">+ ${n}</button>`).join('')}</div>`}
 
 
 function avatarEl(sz,cls){return S.avatar?`<img class="avatar ${cls||''}" src="${S.avatar}" alt="รูปโปรไฟล์" style="width:${sz}px;height:${sz}px">`:`<span class="avatar ph ${cls||''}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${esc((S.userName||'?').slice(0,1))}</span>`}
@@ -1879,8 +1896,8 @@ async function copyShareText(){const txt=shareText();
   toast('กดค้างที่ข้อความเพื่อคัดลอก')}
 const SLIP_SPECIAL=['wh','sso','pvd'];
 const SLIP_DEF=['coopdep','home','coop','edu','util'];
-function slipItems(){const L=Array.isArray(S.slipItems)?S.slipItems:SLIP_DEF;return L.filter(k=>catById('ex',k))}
-const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:'ประกันสังคม',pvd:'กองทุนสำรองฯ / กบข.',util:'ค่าไฟฟ้า / น้ำ',home:'ค่าผ่อนบ้าน / คอนโด',coop:'ค่าผ่อนหนี้สหกรณ์',edu:'ค่าผ่อนหนี้ กยศ.'})[k]||((catById('ex',k)||{}).name||k);
+function slipItems(){const L=Array.isArray(S.slipItems)?S.slipItems:(S.empType==='gov'?['g_funeral','coopdep','coop','g_gsb','g_quarter','util']:SLIP_DEF);return L.filter(k=>catById('ex',k))}
+const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:S.empType==='gov'?'ประกันสังคม (ข้าราชการไม่มี)':'ประกันสังคม',pvd:S.empType==='gov'?'กบข.':'กองทุนสำรองฯ / กบข.',util:'ค่าไฟฟ้า / น้ำ',home:'ค่าผ่อนบ้าน / คอนโด',coop:'ค่าผ่อนหนี้สหกรณ์',edu:'ค่าผ่อนหนี้ กยศ.'})[k]||((catById('ex',k)||{}).name||k);
 function slipPrefill(s){const amt=num(s.amt)||num(S.salary);if(!num(s.amt)&&amt)s.amt=String(amt);
   let last=null;const ks=Object.keys(M).sort().reverse();for(const k of ks){const e=(M[k].entries||[]).find(e=>e.cat==='salary'&&e.slip&&e.id!==s.id);if(e){last=e.slip;break}}
   const v={};v.wh=last&&last.wh!=null?last.wh:(num(S.whDefault)||'');v.sso=last&&last.sso!=null?last.sso:(S.sso?Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage)):'');
@@ -2210,6 +2227,8 @@ function settingsAll(){
   </section>
   <section class="card">
     <h2 class="h-ico"><img src="${IMG.money}" alt="">เงินเดือนและรายการหัก</h2>
+    <div class="emp"><span class="small muted">สังกัด / ประเภทการจ้าง</span><div class="emp-opts">${EMP_TYPES.map(([k,l,d])=>`<button type="button" class="${(S.empType||'')===k?'on':''}" data-act="emp-type" data-v="${k}"><b>${l}</b><small>${d}</small></button>`).join('')}</div>
+      ${S.empType==='gov'?`<div class="emp-tip">${GOV_ALLOW.filter(([n])=>!S.allowances.some(a=>a.name===n)).map(([n,ex])=>`<button type="button" class="btn sm" data-act="add-gallow" data-name="${n}" data-ex="${ex?1:''}">+ ${n}</button>`).join('')}</div>`:''}</div>
     <div class="grid2">
       <label>เงินเดือน (บาท/เดือน)<input class="num" data-set="salary" inputmode="decimal" value="${S.salary}"></label>
       <div><label>กองทุนสำรองเลี้ยงชีพ / กบข. (% ของเงินเดือน)<input class="num" data-set="pvdPct" inputmode="decimal" value="${S.pvdPct||''}" placeholder="เช่น 3 หรือ 10"><span class="pvd-calc small">${pvdText()}</span></label>
@@ -2224,7 +2243,7 @@ function settingsAll(){
     <label class="inline"><input type="checkbox" data-setb="sso" ${S.sso?'checked':''}> หักประกันสังคม 5% (เพดานค่าจ้าง ${fmt(taxRule(new Date().getFullYear()).ssoWage)} = สูงสุด ${fmt(SSO_CAP_WAGE*.05)}/เดือน)</label>
     <p class="small muted" style="margin:0">ข้าราชการ: ปิด แล้วใส่ กบข. 3% · เอกชน/ลูกจ้าง: เปิด</p>
     <h3>เงินเพิ่มประจำทุกเดือน</h3>
-    ${S.allowances.map(a=>`<div class="grid2" style="grid-template-columns:minmax(0,1fr) 120px auto"><input data-allow="name" data-id="${a.id}" value="${esc(a.name)}" aria-label="ชื่อรายการ"><input class="num" data-allow="amount" data-id="${a.id}" inputmode="decimal" value="${a.amount}" aria-label="จำนวนเงิน"><button class="icon-btn" data-act="del-allow" data-id="${a.id}" aria-label="ลบ">×</button></div>`).join('')||'<p class="small muted">ยังไม่มี เช่น พ.ต.ส. เงินประจำตำแหน่ง ค่าครองชีพ</p>'}
+    ${S.allowances.map(a=>`<div class="grid2" style="grid-template-columns:minmax(0,1fr) 120px auto"><input data-allow="name" data-id="${a.id}" value="${esc(a.name)}" aria-label="ชื่อรายการ"><input class="num" data-allow="amount" data-id="${a.id}" inputmode="decimal" value="${a.amount}" aria-label="จำนวนเงิน"><button class="icon-btn" data-act="del-allow" data-id="${a.id}" aria-label="ลบ">×</button><button type="button" class="ex-tag ${a.ex?'on':''}" data-act="allow-ex" data-id="${a.id}" style="grid-column:1/-1">${a.ex?'✓ ไม่ต้องเสียภาษี (เช่น ค่าเช่าบ้านข้าราชการ)':'คิดภาษี 40(1) · แตะถ้าได้รับยกเว้นภาษี'}</button></div>`).join('')||'<p class="small muted">ยังไม่มี เช่น พ.ต.ส. เงินประจำตำแหน่ง ค่าครองชีพ</p>'}
     <div><button class="btn sm" data-act="add-allow">+ เพิ่มรายการ</button></div>
     <h3>รายการหักประจำทุกเดือน</h3>
     <label>ภาษีหัก ณ ที่จ่าย (บาท/เดือน)<input class="num" data-set="whDefault" inputmode="decimal" value="${S.whDefault||''}" placeholder="0"></label>
@@ -2487,6 +2506,9 @@ document.addEventListener('click',async ev=>{
       UI.nwPick=false;UI.nwTab=k;UI.nwView='list';UI.nwOpen=id;UI.nwFold={};S.nw.upd=Date.now();touch('settings');renderSheet();
       setTimeout(()=>{const e=document.querySelector(`[data-nw="amt"][data-id="${id}"]`);if(e){e.scrollIntoView({block:'center'});try{e.focus({preventScroll:true})}catch(_){}}},60);break}
     case 'del-nw':{const k=b.dataset.k;S.nw[k]=S.nw[k].filter(x=>x.id!==b.dataset.id);UI.nwOpen=null;S.nw.upd=Date.now();touch('settings');renderSheet();break}
+    case 'emp-type':{const v=b.dataset.v;S.empType=v;if(v==='gov'){S.sso=false;if(!num(S.pvdPct))S.pvdPct=3}else S.sso=true;S.sample=false;touch('settings');render();toast(v==='gov'?'ตั้งเป็นข้าราชการ: ปิดประกันสังคม · กบข. 3%':'เปิดหักประกันสังคม 5%');break}
+    case 'add-gallow':S.allowances.push({id:uidGen(),name:b.dataset.name,amount:0,ex:!!b.dataset.ex});S.sample=false;touch('settings');render();setTimeout(()=>{const i=document.querySelectorAll('[data-allow=amount]');if(i.length)i[i.length-1].focus()},60);break;
+    case 'allow-ex':{const a=S.allowances.find(a=>a.id===b.dataset.id);if(a){a.ex=!a.ex;touch('settings');render()}break}
     case 'add-allow':S.allowances.push({id:uidGen(),name:'เงินเพิ่ม',amount:0});S.sample=false;touch('settings');render();break;
     case 'add-ded':{const nm=b.dataset.name==='รายการหักอื่น'?'':(b.dataset.name||'');S.deductions.push({id:uidGen(),name:nm,amount:0});S.sample=false;touch('settings');render();const ins=document.querySelectorAll(nm?'[data-ded="amount"]':'[data-ded="name"]');if(ins.length)ins[ins.length-1].focus();break}
     case 'sign-in':UI.logout=false;renderSheet();signIn();break;
