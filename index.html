@@ -892,7 +892,8 @@ const $=s=>document.querySelector(s);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[,\s฿]/g,''));return isFinite(n)?n:0};
-const fmt=n=>Math.round(n||0).toLocaleString('th-TH');
+const r2=n=>Math.round((+n||0)*100)/100;
+const fmt=n=>{const r=r2(n);return r.toLocaleString('th-TH',{minimumFractionDigits:Number.isInteger(r)?0:2,maximumFractionDigits:2})};
 const baht=n=>(n<0?'−':'')+fmt(Math.abs(n));
 const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
 const pad=n=>String(n).padStart(2,'0');
@@ -955,7 +956,7 @@ const LUCIDE={"award": "<path d=\"m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3
 /* icons from Lucide (ISC licence), bundled so they work offline */
 function paintIcons(){try{document.querySelectorAll('i[data-lucide]').forEach(el=>{const n=el.getAttribute('data-lucide');const d=LUCIDE[n];if(!d)return;const t=document.createElement('template');t.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-${n}" aria-hidden="true">${d}</svg>`;el.replaceWith(t.content.firstChild)})}catch(e){}}
 const isOTs=(mo,d,id)=>((mo.otShifts||{})[d]||[]).includes(id);
-function pvdText(pct,sal){pct=pct==null?num(S.pvdPct):num(pct);sal=sal==null?num(S.salary):num(sal);return pct>0&&sal>0?`หักเดือนละ ฿${fmt(Math.round(sal*pct/100))} · ปีละ ฿${fmt(Math.round(sal*pct/100)*12)}`:pct>0?'ใส่เงินเดือนก่อน':'ไม่หักกองทุน'}
+function pvdText(pct,sal){pct=pct==null?num(S.pvdPct):num(pct);sal=sal==null?num(S.salary):num(sal);return pct>0&&sal>0?`หักเดือนละ ฿${fmt(r2(sal*pct/100))} · ปีละ ฿${fmt(r2(sal*pct/100)*12)}`:pct>0?'ใส่เงินเดือนก่อน':'ไม่หักกองทุน'}
 function pvdRefresh(pct,sal){document.querySelectorAll('.pvd-calc').forEach(e=>e.textContent=pvdText(pct,sal));document.querySelectorAll('[data-act=pvd-pick]').forEach(b=>b.classList.toggle('on',num(b.dataset.v)===num(pct==null?S.pvdPct:pct)))}
 function defRate(t,hol,ot){return ot&&t.otr!=null&&t.otr!==''?num(t.otr):num(hol?t.hd:t.wd)}
 function shiftRate(mo,d,t,hol){const o=(mo.pay||{})[d];return o&&o[t.id]!=null&&o[t.id]!==''?num(o[t.id]):defRate(t,hol,isOTs(mo,d,t.id))}
@@ -979,7 +980,7 @@ function earnCalc(key){
     else{exp+=a;byCat[e.cat]=(byCat[e.cat]||0)+a;const c=catById('ex',e.cat);const g=c?c.g:'var';byGroup[g]=(byGroup[g]||0)+a;if(c&&c.ded)ded[c.ded]=(ded[c.ded]||0)+a}}
   const slipSso=slips.some(e=>e.slip.sso!=null&&e.slip.sso!=='')?sum(slips.map(e=>num(e.slip.sso))):null,slipPvd=slips.some(e=>e.slip.pvd!=null&&e.slip.pvd!=='')?sum(slips.map(e=>num(e.slip.pvd))):null;
   const sso=slipSso!=null?slipSso:(S.sso?Math.round(0.05*Math.min(Math.max(salary,SSO_MIN_WAGE),taxRule(y).ssoWage)):0);
-  const pvd=slipPvd!=null?slipPvd:Math.round(salary*num(S.pvdPct)/100);
+  const pvd=slipPvd!=null?slipPvd:r2(salary*num(S.pvdPct)/100);
   const fixDed=slips.length?0:sum(S.deductions.map(x=>num(x.amount)));
   const withheld=(salE.length?(mo.whSet?num(mo.withheld):0):whMonth(mo))+whE;
   const shift=s401+s402;
@@ -1004,7 +1005,7 @@ function monthCalc(key){const e=earnCalc(key);e.earn=e;if(!anyLag())return e;
   c.otIn=sO.otIn;c.otOut=sO.otOut;c.ot=sO.ot;c.otHrs=sO.otHrs;c.otShiftN=sO.otShiftN;
   c.s401=(sR.s401-sR.otIn)+sO.otIn;c.s402=(sR.s402-sR.otOut)+sO.otOut;c.shift=c.s401+c.s402;
   c.sso=e.slipSso!=null?e.slipSso:(S.sso?Math.round(0.05*Math.min(Math.max(c.salary,SSO_MIN_WAGE),taxRule(c.y).ssoWage)):0);
-  c.pvd=e.slipPvd!=null?e.slipPvd:Math.round(c.salary*num(S.pvdPct)/100);
+  c.pvd=e.slipPvd!=null?e.slipPvd:r2(c.salary*num(S.pvdPct)/100);
   c.gross=c.salary+c.allow+c.shift+e.x401+e.x402+e.xNone;c.net=c.gross-c.sso-c.pvd-e.withheld-e.fixDed;c.left=c.net-e.exp;
   c.hasShift=sR.hasShift||sO.hasShift;c.earn=e;c.lagged=true;return c}
 function progressive(net){let tax=0,marg=0;const rows=BRACKETS.map(([lo,hi,r])=>{const amt=Math.max(0,Math.min(net,hi)-lo);const t=amt*r;tax+=t;if(amt>0)marg=r;return{lo,hi,r,amt,t}});return{tax,rows,marg}}
@@ -1901,7 +1902,7 @@ const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:S.em
 function slipPrefill(s){const amt=num(s.amt)||num(S.salary);if(!num(s.amt)&&amt)s.amt=String(amt);
   let last=null;const ks=Object.keys(M).sort().reverse();for(const k of ks){const e=(M[k].entries||[]).find(e=>e.cat==='salary'&&e.slip&&e.id!==s.id);if(e){last=e.slip;break}}
   const v={};v.wh=last&&last.wh!=null?last.wh:(num(S.whDefault)||'');v.sso=last&&last.sso!=null?last.sso:(S.sso?Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage)):'');
-  v.pvd=last&&last.pvd!=null?last.pvd:(num(S.pvdPct)?Math.round(amt*num(S.pvdPct)/100):'');for(const k of slipItems())v[k]=last&&last[k]!=null?last[k]:'';
+  v.pvd=last&&last.pvd!=null?last.pvd:(num(S.pvdPct)?r2(amt*num(S.pvdPct)/100):'');for(const k of slipItems())v[k]=last&&last[k]!=null?last[k]:'';
   s.slip={on:true,v,auto:{sso:!(last&&last.sso!=null),pvd:!(last&&last.pvd!=null)}}}
 function slipPanel(s){const sl=s.slip||{on:true,v:{}};const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sl.on?sum(keys.map(k=>num(sl.v[k]))):0;const net=num(s.amt)-tot;
   const cand=cats('ex').filter(c=>(c.g==='fixed'||c.id==='coopdep'||c.id==='util'||(c.g==='save'&&c.sub==='welfare'))&&!['pvd','gpf','fother','welother'].includes(c.id));
@@ -2453,7 +2454,7 @@ document.addEventListener('click',async ev=>{
     case 'nc-save':{captureSheet();const s=UI.esheet;const name=(s.ncName||'').trim();if(!name){toast('ตั้งชื่อหมวดหมู่ก่อน');break}
       const c={t:s.t,g:b.dataset.g,id:'c'+uidGen(),name,icon:s.ncIcon||'tag'};if(s.t==='in')c.tax='none';if(c.g==='save'&&s.addSub&&s.addSub!=='other')c.sub=s.addSub;
       S.catsCustom.push(c);touch('settings');s.cat=c.id;s.adding=null;s.ncName='';s.q='';if(s.t==='in')s.tax='none';s.pick=false;renderPicker();refreshForm();toast('เพิ่มหมวด "'+name+'" แล้ว');break}
-    case 'save-entry':{captureSheet();const s=UI.esheet;const amt=num(s.amt);
+    case 'save-entry':{captureSheet();const s=UI.esheet;const amt=r2(num(s.amt));
       if(amt<=0){toast('ใส่จำนวนเงินมากกว่า 0');const a=$('#e-amt');if(a)a.focus();break}
       if(!s.cat){toast('เลือกหมวดหมู่ก่อนบันทึก');break}
       const mo=getM(key,true);const data={bank:(catById(s.t,s.cat)||{}).dep?(s.bank||''):'',d:s.d,t:s.t,cat:s.cat,amt,note:(s.note||'').trim(),tax:s.t==='in'?(s.tax||'none'):'',wh:s.t==='in'?num(s.wh):0};if(s.t==='in'&&s.cat==='salary'){data.tax='401';if(s.slip&&s.slip.on){const sl={};for(const k of [...SLIP_SPECIAL,...slipItems()]){const v=s.slip.v[k];if(v!==''&&v!=null)sl[k]=num(v)}data.slip=sl;data.wh=num(sl.wh)}else{data.slip=null;data.wh=0}}else data.slip=undefined;
@@ -2578,7 +2579,7 @@ document.addEventListener('input',ev=>{
       if(t.value.trim()===''||num(t.value)===def)delete mo.pay[d][id];else mo.pay[d][id]=num(t.value);if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}
     touch(key);const el=$('#day-pay');if(el)el.textContent='฿'+fmt(dayPay(mo,d,isHol(UI.y,UI.m,+d,mo)));needRender=true;return}
   if(t.dataset.slip&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.v[t.dataset.slip]=t.value;if(UI.esheet.slip.auto)UI.esheet.slip.auto[t.dataset.slip]=false;slipRefresh();return}
-  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=Math.round(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
+  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
   if(t.id==='e-q'&&UI.esheet){UI.esheet.q=t.value;regrid();return}
   if(t.id==='what'){const box=$('#taxResults');box.dataset.what=t.value;const W=num(t.value);const r=taxCalc(UI.ty);const w=taxCalc(UI.ty,{other:W});
     $('#what-v').textContent='฿'+fmt(W);$('#what-r').textContent=`฿${fmt(w.tax)} (ประหยัด ฿${fmt(r.tax-w.tax)})`}
