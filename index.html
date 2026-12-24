@@ -745,6 +745,27 @@ html.fitpage #view .cal{grid-template-rows:auto repeat(var(--rows,5),minmax(40px
 .emp-opts button.on{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 25%,transparent)}.emp-opts button.on b{color:var(--accent)}
 .emp-tip{display:flex;flex-wrap:wrap;gap:6px}
 .ex-tag{border:1px dashed var(--line);background:none;border-radius:10px;padding:4px 8px;font-size:11.5px;color:var(--muted);text-align:left;cursor:pointer}.ex-tag.on{border-style:solid;border-color:var(--primary);background:var(--soft);color:var(--good)}
+
+/* ---- quick entry v3 ---- */
+.qe-head h2{margin:0}
+.qe-type{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--surface2);border-radius:999px;padding:4px}.qe-type button{border:0;border-radius:999px;padding:8px;font-family:var(--f-display);font-size:14.5px;background:none;color:var(--muted);cursor:pointer}
+.qe-type .ex.on{background:#fff;color:#C8665A;box-shadow:0 2px 6px rgba(200,102,90,.15)}.qe-type .in.on{background:#fff;color:var(--accent);box-shadow:0 2px 6px rgba(63,150,132,.15)}
+.qe-amt{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid var(--line);padding:2px 4px}.qe-amt span{font-family:var(--f-num);font-size:26px;color:var(--muted)}
+.qe-amt input{border:0!important;background:none!important;box-shadow:none!important;font-family:var(--f-num);font-size:38px;font-weight:600;padding:2px 0!important;width:100%;min-width:0;outline:none}.qe-amt.ex input{color:#C8665A}.qe-amt.in input{color:var(--accent)}.qe-amt:focus-within{border-color:var(--primary)}
+.qe-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.qc{border:1.5px solid var(--line);background:var(--field);border-radius:16px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--ink);cursor:pointer;min-width:0;line-height:1.2;transition:transform .12s}
+.qc>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}.qc:active{transform:scale(.94)}
+.qc.on{border-color:var(--primary);background:var(--soft);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 25%,transparent)}.qc.all{border-style:dashed;color:var(--muted)}
+.qe-hint{margin:-2px 2px 0;text-align:center}
+.qe-day{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.qe-day>button,.qe-day>label{border:1px solid var(--line);background:var(--field);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);cursor:pointer;position:relative;display:inline-flex!important;flex-direction:row!important}
+.qe-day>.on{background:var(--soft);border-color:var(--primary);color:var(--accent);font-weight:600}.qe-day label select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.qe-day .more{margin-left:auto;border-style:dashed}
+.qe-note{width:100%}
+#eform.saved{animation:qeSaved .5s ease}@keyframes qeSaved{0%{box-shadow:0 0 0 0 rgba(137,209,194,.7)}100%{box-shadow:0 0 0 14px rgba(137,209,194,0)}}
+/* roster day sheet */
+.autonext{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer}.autonext input{position:absolute;opacity:0;pointer-events:none}.autonext .tgl{pointer-events:none;width:38px;height:22px}.autonext .tgl i{width:16px;height:16px}.autonext .tgl.on i{left:19px}
+.sec.more>summary{font-size:13.5px}.sec.more .sec{margin-top:6px}
+.lnk{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:0 0 0 4px;font-size:inherit}
+.qgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}.q{min-height:72px!important;border-radius:18px!important}.q .shi.qi{width:32px!important;height:32px!important}.q b{font-size:18px!important}
 </style>
 
 <div class="wrap">
@@ -1062,12 +1083,13 @@ function monthSwitch(){return `<div class="switcher"><button class="icon-btn" da
 function sampleBanner(){return S.sample?`<div class="banner"><span>ตอนนี้เป็น<b>ค่าตัวอย่าง</b> แก้ให้ตรงกับโรงพยาบาลได้ในตั้งค่า</span><button class="btn sm" data-tab="settings">ไปตั้งค่า</button></div>`:''}
 function renderFab(){const el=$('#fab');if(!el)return;const t='';
   el.innerHTML=t?`<button class="fab" data-act="fab" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:''}
+function fitNums(){try{document.querySelectorAll('#view .stat b,#view .ovt b,#view .th-mini b').forEach(el=>{el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),n=0;el.style.whiteSpace='nowrap';el.style.overflow='hidden';el.style.textOverflow='clip';while(el.scrollWidth>el.clientWidth+1&&f>11&&n<14){f-=1;el.style.fontSize=f+'px';n++}})}catch(e){}}
 function render(){
   if(UI.esheet&&UI.esheet.inline&&!UI.esheet._fresh)captureSheet();
   renderNav();const v=$('#view');
   v.innerHTML=({roster:vRoster,money:vMoney,slip:vSlip,tax:vTax,settings:vSettings})[UI.tab]();
   if(UI.tab==='tax')renderTaxResults();
-  renderSheet();renderPicker();renderOnb();updateHeadAv();renderFab();fitRoster();if(UI.tab==='roster'){setTimeout(fitRoster,200);try{document.fonts.ready.then(fitRoster)}catch(e){}}paintIcons();updateBell();needRender=false;
+  renderSheet();renderPicker();renderOnb();updateHeadAv();renderFab();fitRoster();if(UI.tab==='roster'){setTimeout(fitRoster,200);try{document.fonts.ready.then(fitRoster)}catch(e){}}paintIcons();updateBell();needRender=false;fitNums();
   const st=$('#dstrip');if(st){const on=st.querySelector('.on');if(on)st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2}
 }
 
@@ -1285,11 +1307,12 @@ function renderSheetInner(){
     <div class="sheet-head"><button class="icon-btn" data-act="sheet-prev" aria-label="วันก่อนหน้า">‹</button>
       <div style="text-align:center;min-width:0"><div class="eyebrow">${we?'วันหยุดสุดสัปดาห์':(hol?'วันหยุดนักขัตฤกษ์':'วันทำการ')}</div><h2>${TH_DL[wd]} ${+d} ${TH_M[UI.m-1]} ${UI.y+543}</h2></div>
       <button class="icon-btn" data-act="sheet-next" aria-label="วันถัดไป">›</button><button class="icon-btn" data-act="sheet-close" aria-label="ปิด">×</button></div>
-    ${last?`<div class="done-note">✓ ${dayLabel(last.d,true)} ลงเป็น ${last.ids.map(id=>esc((typeById(id)||{}).code||'')).join('')} แล้ว · แตะ ‹ เพื่อกลับไปแก้</div>`:''}
+    ${last?`<div class="done-note">✓ ${dayLabel(last.d,true)} = ${last.ids.map(id=>esc((typeById(id)||{}).name||'')).join(' + ')} · ต่อด้วยวันนี้ได้เลย <button class="lnk" data-act="sheet-prev">‹ แก้</button></div>`:''}
     ${arr.length?`<div class="row small"><span class="muted">วันนี้:</span>${arr.map(id=>{const t=typeById(id);return t?`<span class="chip k${t.color} ${ots.includes(id)?'otc':''}">${esc(t.code)} ${esc(t.name)}${ots.includes(id)?' · OT':''}${tlabel(t)?' '+tlabel(t):''}</span>`:''}).join('')}</div>`:''}
     <div class="seg"><button class="${otm?'':'on'}" data-act="shmode" data-v="reg">ลงเป็นเวรปกติ</button><button class="${otm?'on ot':''}" data-act="shmode" data-v="ot">ลงเป็น OT</button></div>
     <div class="qgrid ${otm?'otmode':''}">${opts.map(ids=>{const t=typeById(ids[0]);const pv=oPay(ids);const isot=ids.length===1&&arr.includes(ids[0])&&ots.includes(ids[0]);return `<button class="q ${isOn(ids)?'on':''} ${t.work?'':'nw'}" style="--c:var(--c${t.color})" data-act="set-day" data-ids="${ids.join(',')}">${isot?'<em class="otb">OT</em>':''}<b>${ids.length===1?shIco(ids[0],'qi',typeById(ids[0]).work&&(otm||isot)):''}${ids.map(id=>esc(typeById(id).code)).join('')}</b><span>${esc(oName(ids))}</span><small>${[ids.length===1?tshort(t):'',pv?'฿'+fmt(pv):''].filter(Boolean).join(' · ')||'&nbsp;'}</small></button>`}).join('')}</div>
-    <p class="small muted" style="margin:0">${otm?'แตะเวรที่ทำเป็น OT · แตะซ้ำเพื่อเอาออก':'แตะได้หลายเวร · แตะซ้ำเพื่อเอาออก'}</p>
+    <label class="autonext"><input type="checkbox" id="autonext" ${UI.autoNext?'checked':''}><span class="tgl ${UI.autoNext?'on':''}"><i></i></span><span>แตะเวรแล้วไปวันถัดไปอัตโนมัติ</span></label>
+    <details class="sec more" ${secOpen('more',hasPayData||td.length>0)?'open':''}><summary data-sec="more"><span>รายละเอียดเพิ่มเติม</span><span class="muted small">${hasPayData?'฿'+fmt(pay)+' · ':''}ค่าเวร OT วันหยุด งาน</span></summary>
     ${arr.some(id=>id==='MT'||id==='TR')?`<button class="btn sm" data-act="cneu-open" data-d="${mkey(UI.y,UI.m)}-${d}">🎓 บันทึกหน่วยกิต CNEU ของวันนี้</button>`:''}
     ${we?'':`<label class="inline small"><input type="checkbox" id="holchk" data-act="toggle-hol" ${mo.hol[d]?'checked':''}> วันหยุดนักขัตฤกษ์ (ใช้อัตราวันหยุด)</label>`}
     <details class="sec" ${secOpen('pay',hasPayData)?'open':''}><summary data-sec="pay"><span>ค่าเวร / OT / งานนอก</span><span class="num" id="day-pay">฿${fmt(pay)}</span></summary>
@@ -1311,6 +1334,7 @@ function renderSheetInner(){
     <details class="sec" ${secOpen('todo',td.length>0)?'open':''}><summary data-sec="todo"><span>สิ่งที่ต้องทำ</span><span class="muted small">${td.length?td.filter(x=>!x.done).length+' งานค้าง':'ไม่มี'}</span></summary>
       ${todoList(key,d)}
       <div class="todo-add"><input id="todo-in" maxlength="100" placeholder="เช่น ส่งเวรให้หัวหน้า" aria-label="เพิ่มสิ่งที่ต้องทำ"><button class="btn" data-act="todo-add">เพิ่ม</button></div></details>
+    </details>
     <div class="sheet-foot"><button class="btn danger" data-act="sheet-clear">ล้างวันนี้</button><span class="grow"></span><button class="btn primary" data-act="sheet-close" data-done="1">เสร็จ</button></div>
   </div></div>`;
 }
@@ -1914,22 +1938,31 @@ function slipPanel(s){const sl=s.slip||{on:true,v:{}};const keys=[...SLIP_SPECIA
     <div class="sl-sum"><div><span>รวมหัก</span><b class="num" id="sl-tot">฿${fmt(tot)}</b></div><div class="net"><span>เงินได้สุทธิ</span><b class="num" id="sl-net">฿${fmt(net)}</b></div></div>`:'<p class="small muted" style="margin:0">เปิดเพื่อใส่ภาษี ประกันสังคม และรายการหักตามสลิป</p>'}</div>`}
 function slipRefresh(){const s=UI.esheet;if(!s||!s.slip)return;const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sum(keys.map(k=>num(s.slip.v[k])));const a=$('#sl-tot'),b=$('#sl-net');if(a)a.textContent='฿'+fmt(tot);if(b)b.textContent='฿'+fmt(num(s.amt)-tot)}
 const newInline=(t,d)=>({inline:true,_fresh:true,t:t||'ex',d:d||curDay(),cat:null,amt:'',note:'',tax:t==='in'?'401':'',wh:'',q:'',adding:null});
+function quickCats(t){const cnt={};const now=new Date();for(let i=0;i<3;i++){const k=keyShift(mkey(now.getFullYear(),now.getMonth()+1),i);for(const e of ((M[k]||{}).entries||[]))if(e.t===t&&catById(t,e.cat))cnt[e.cat]=(cnt[e.cat]||0)+1}
+  const def=t==='ex'?['food','travel','shop','util','household','health','work','fun']:['salary','side','ot','bonus','g_pts','extra','gift','other'];
+  const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);for(const d of def)if(!ids.includes(d)&&catById(t,d))ids.push(d);return ids.slice(0,7).map(id=>catById(t,id)).filter(Boolean)}
+const needsDetail=(t,c)=>!!c&&((t==='in'&&c.id==='salary')||c.dep);
 function entryForm(inline){
   const s=UI.esheet;const t=s.t;const dim=new Date(UI.y,UI.m,0).getDate();const sel=s.cat?catById(t,s.cat):null;
-  return `${inline?`<h2 class="h-ico"><img src="${IMG.money}" alt="">บันทึกรายรับ-รายจ่าย</h2>`:`<div class="row" style="justify-content:space-between"><h2>${s.id?'แก้ไขรายการ':'บันทึก'+(t==='in'?'รายรับ':'รายจ่าย')}</h2><button class="icon-btn" data-act="esheet-close" aria-label="ปิด">×</button></div>`}
-    ${s.id?'':`<div class="seg"><button class="ex ${t==='ex'?'on':''}" data-act="es-type" data-v="ex">รายจ่าย</button><button class="in ${t==='in'?'on':''}" data-act="es-type" data-v="in">รายรับ</button></div>`}
-    <div class="amt-row"><span>฿</span><input id="e-amt" class="num big-input" inputmode="decimal" value="${esc(s.amt||'')}" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"></div>
-    <button class="catpick-btn ${sel?'':'empty'}" data-act="cat-open">${sel?ico(sel):'<span class="ico plus">＋</span>'}<span class="grow"><small>หมวดหมู่</small><b id="e-catname">${sel?esc(sel.name):'แตะเพื่อเลือกหมวดหมู่'}</b></span><span class="chev">›</span></button>
+  const qc=quickCats(t);if(sel&&!qc.some(c=>c.id===sel.id))qc.unshift(sel);
+  const today=new Date();const isCurM=today.getFullYear()===UI.y&&today.getMonth()+1===UI.m;const td=pad(today.getDate()),yd=pad(today.getDate()-1);
+  const dayChips=isCurM?[[td,'วันนี้'],...(today.getDate()>1?[[yd,'เมื่อวาน']]:[])]:[];const otherDay=!dayChips.some(([d])=>d===s.d);
+  const showMore=!!(s.more||s.id||s.note||needsDetail(t,sel)||t==='in');
+  return `${inline?`<div class="qe-head"><h2 class="h-ico"><img src="${IMG.money}" alt="">จดรายรับ-รายจ่าย</h2></div>`:`<div class="row" style="justify-content:space-between"><h2>${s.id?'แก้ไขรายการ':'บันทึก'+(t==='in'?'รายรับ':'รายจ่าย')}</h2><button class="icon-btn" data-act="esheet-close" aria-label="ปิด">×</button></div>`}
+    ${s.id?'':`<div class="qe-type"><button class="ex ${t==='ex'?'on':''}" data-act="es-type" data-v="ex">− รายจ่าย</button><button class="in ${t==='in'?'on':''}" data-act="es-type" data-v="in">+ รายรับ</button></div>`}
+    <div class="qe-amt ${t}"><span>฿</span><input id="e-amt" class="num" inputmode="decimal" value="${esc(s.amt||'')}" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"></div>
+    <div class="qe-cats" role="group" aria-label="แตะหมวดเพื่อบันทึก">${qc.map(c=>`<button type="button" class="qc ${s.cat===c.id?'on':''}" data-act="qe-cat" data-id="${esc(c.id)}">${ico(c,'sm')}<span>${esc(c.name.split(/ \/ | \(/)[0])}</span></button>`).join('')}<button type="button" class="qc all" data-act="cat-open"><span class="ico sm plus">⋯</span><span>ทั้งหมด</span></button></div>
+    <p class="qe-hint small muted">${s.id?'แตะหมวดเพื่อเปลี่ยน แล้วกดบันทึก':num(s.amt)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}</p>
+    <div class="qe-day">${dayChips.map(([d,l])=>`<button type="button" class="${s.d===d?'on':''}" data-act="qe-day" data-v="${d}">${l}</button>`).join('')}
+      <label class="${otherDay||!dayChips.length?'on':''}"><span>${otherDay||!dayChips.length?dayLabel(s.d,true):'วันอื่น'}</span><select id="e-day" aria-label="เลือกวันที่">${Array.from({length:dim},(_,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.d?'selected':''}>${dayLabel(pad(i+1),true)}</option>`).join('')}</select></label>
+      <button type="button" class="more ${showMore?'open':''}" data-act="qe-more">${showMore?'ซ่อน':'+ หมายเหตุ'}</button></div>
+    ${showMore?`<input id="e-note" class="qe-note" value="${esc(s.note||'')}" maxlength="80" placeholder="หมายเหตุ ${t==='in'?'เช่น เวรนอก 2 เวร':'เช่น ข้าวหลังลงเวรดึก'}">`:''}
     ${t==='in'&&s.cat==='salary'?'<p class="small muted sl-note">ใส่ยอดเงินเดือนก่อนหัก · เงินเพิ่ม (เช่น พ.ต.ส.) คิดจากตั้งค่าให้อยู่แล้ว</p>':''}
     <label id="bankrow" ${sel&&sel.dep?'':'hidden'}>ธนาคาร<select id="e-bank"><option value="">— เลือกธนาคาร —</option>${BANKS.map(b=>`<option ${b===(s.bank||'')?'selected':''}>${b}</option>`).join('')}</select></label>
-    <div class="grid2">
-      <label>วันที่<select id="e-day">${Array.from({length:dim},(_,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.d?'selected':''}>${dayLabel(pad(i+1),true)}</option>`).join('')}</select></label>
-      <label>หมายเหตุ<input id="e-note" value="${esc(s.note||'')}" maxlength="80" placeholder="${t==='in'?'เช่น เวรนอก 2 เวร':'เช่น ข้าวหลังลงเวรดึก'}"></label>
-    </div>
-    ${t==='in'&&s.cat==='salary'?slipPanel(s):t==='in'?`<div class="taxpick"><div class="tp-h"><img src="${IMG.tax}" alt="">ประเภทเงินได้ทางภาษี</div><input type="hidden" id="e-tax" value="${esc(s.tax||'none')}">
+    ${t==='in'&&s.cat==='salary'?slipPanel(s):t==='in'&&sel?`<div class="taxpick"><div class="tp-h"><img src="${IMG.tax}" alt="">ประเภทเงินได้ทางภาษี</div><input type="hidden" id="e-tax" value="${esc(s.tax||'none')}">
       <div class="tp-opts" role="radiogroup">${[['401','40(1)','เงินเดือน ค่าเวร'],['402','40(2)','เวรนอก ค่าจ้าง'],['none','ไม่คิดภาษี','เงินคืน ของขวัญ']].map(([k,a,b])=>`<button type="button" role="radio" aria-checked="${k===(s.tax||'none')}" class="${k===(s.tax||'none')?'on':''}" data-act="es-tax" data-v="${k}"><b>${a}</b><small>${b}</small></button>`).join('')}</div>
       ${(s.tax||'none')==='none'?'':`<label class="tp-wh"><span>ภาษีหัก ณ ที่จ่าย <small class="muted">(ถ้ามี)</small></span><span class="tp-in"><span>฿</span><input id="e-wh" class="num" inputmode="decimal" value="${esc(s.wh||'')}" placeholder="0"></span></label>`}</div>`:''}
-    <div class="${inline?'row save-row':'sheet-foot'}">${s.id?'<button class="btn danger" data-act="esheet-del">ลบ</button>':''}<button class="btn primary big grow save-btn" data-act="save-entry">${SAVE_ICO}บันทึก${s.id?'':(t==='in'?'รายรับ':'รายจ่าย')}</button></div>`;
+    ${s.id||sel?`<div class="${inline?'row save-row':'sheet-foot'}">${s.id?'<button class="btn danger" data-act="esheet-del">ลบ</button>':''}<button class="btn primary big grow save-btn" data-act="save-entry">${SAVE_ICO}บันทึก${s.id?'':(t==='in'?'รายรับ':'รายจ่าย')}${sel?' · '+esc(sel.name.split(/ \/ | \(/)[0]):''}</button></div>`:''}`;
 }
 function entrySheet(){
   return `<div class="scrim" data-act="esheet-close"><div class="sheet tall" role="dialog" aria-modal="true" aria-label="บันทึกรายการ" data-stop="1">${entryForm(false)}</div></div>`;
@@ -2301,7 +2334,7 @@ function toast(msg,undo){const el=$('#toast');el.innerHTML=`<div class="toast" r
 document.addEventListener('click',async ev=>{
   const tabB=ev.target.closest('[data-tab]');if(tabB){UI.tab=tabB.dataset.tab;UI.sheet=null;UI.notif=false;UI.donate=false;UI.logout=false;UI.mpick=false;UI.cneu=false;UI.esheet=null;UI.dsheet=null;UI.share=false;UI.setSec=null;UI.taxSec=null;UI.resetAsk=false;render();window.scrollTo(0,0);return}
   const sm=ev.target.closest('summary[data-sec]');if(sm){UI.sec[sm.dataset.sec]=!sm.parentElement.open;return}
-  if(ev.target.id==='autonext'){UI.autoNext=ev.target.checked;try{localStorage.setItem('nr-autonext',UI.autoNext?'1':'0')}catch(e){}return}
+  if(ev.target.id==='autonext'){UI.autoNext=ev.target.checked;try{localStorage.setItem('nr-autonext',UI.autoNext?'1':'0')}catch(e){}const g=ev.target.parentNode.querySelector('.tgl');if(g)g.classList.toggle('on',UI.autoNext);return}
   const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(b.classList.contains('scrim')&&ev.target.closest('[data-stop]'))return;
   const key=mkey(UI.y,UI.m);
@@ -2373,7 +2406,8 @@ document.addEventListener('click',async ev=>{
       if(ids.length===1){const id=ids[0];const t=typeById(id);const want=UI.shMode==='ot'&&!!(t&&t.work);const has=(mo.shifts[d]||[]).includes(id);const isot=isOTs(mo,d,id);
         if(has&&isot===want)toggleShift(d,id);
         else if(has){setOT(mo,d,id,want);if(mo.pay[d]){delete mo.pay[d][id];if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}}
-        else{toggleShift(d,id);setOT(mo,d,id,want)}
+        else{const wasEmpty=!(mo.shifts[d]||[]).length;toggleShift(d,id);setOT(mo,d,id,want);
+          if(UI.autoNext&&wasEmpty){touch(key);UI.lastSet={d,ids:[id]};const dim=new Date(UI.y,UI.m,0).getDate();if(+d<dim){UI.sheet=pad(+d+1);render();break}UI.sheet=null;render();toast('ลงเวรครบทั้งเดือนแล้ว 🎉');break}}
         UI.lastSet=null;touch(key);render();break}const cur=mo.shifts[d]||[];
       const same=cur.length===ids.length&&ids.every(i=>cur.includes(i));
       if(same){delete mo.shifts[d];delete mo.pay[d];UI.lastSet=null}
@@ -2442,13 +2476,21 @@ document.addEventListener('click',async ev=>{
     case 'slip-item':{captureSheet();const id=b.dataset.id;let L=slipItems().slice();L=L.includes(id)?L.filter(x=>x!==id):[...L,id];S.slipItems=L;touch('settings');refreshForm();break}
     case 'guide-next':if(UI.guide===1&&UI.setSec==='pay'){UI.setSec='types';UI.guide=2;render();window.scrollTo(0,0);break}
     case 'guide-skip':S.guideDone=true;touch('settings');UI.guide=0;UI.setSec=null;UI.tab='roster';render();window.scrollTo(0,0);toast('พร้อมแล้ว! แตะเวรด้านบน แล้วแตะวันที่เพื่อลงเวร');break;
+    case 'qe-cat':{captureSheet();const s=UI.esheet;const id=b.dataset.id;const c=catById(s.t,id);
+      if(s.cat===id&&!s.id&&!(num(s.amt)>0)){s.cat=null;refreshForm();break}
+      s.cat=id;if(s.t==='in'&&c)s.tax=c.tax||'none';if(id==='salary'&&!s.slip)slipPrefill(s);
+      if(!s.id&&num(s.amt)>0&&!needsDetail(s.t,c)&&!(s.t==='in'&&(s.tax||'none')!=='none'&&s.whAsk)){
+        refreshForm();const btn=document.querySelector('[data-act=save-entry]');if(btn){btn.click();const f=$('#eform');if(f){f.classList.remove('saved');void f.offsetWidth;f.classList.add('saved')}}break}
+      refreshForm();if(!(num(s.amt)>0)){const a=$('#e-amt');if(a)a.focus()}break}
+    case 'qe-day':captureSheet();UI.esheet.d=b.dataset.v;refreshForm();break;
+    case 'qe-more':captureSheet();UI.esheet.more=!UI.esheet.more;refreshForm();if(UI.esheet.more){const n=$('#e-note');if(n)n.focus()}break;
     case 'es-tax':captureSheet();UI.esheet.tax=b.dataset.v;if(b.dataset.v==='none')UI.esheet.wh='';refreshForm();break;
     case 'es-type':captureSheet();UI.esheet.t=b.dataset.v;UI.esheet.cat=null;UI.esheet.pick=false;UI.esheet.adding=null;UI.esheet.q='';UI.esheet.tax=b.dataset.v==='in'?'401':'';refreshForm();break;
     case 'cat-open':captureSheet();UI.esheet.pick=true;UI.esheet.pickT=Date.now();UI.esheet.pi=null;UI.esheet.q='';renderPicker();break;
     case 'cat-close':if(Date.now()-(UI.esheet.pickT||0)<450)break;UI.esheet.pick=false;UI.esheet.adding=null;renderPicker();break;
     case 'cp-tab':{const pn=$('#cpanels');const i=+b.dataset.i;if(pn)pn.scrollTo({left:i*pn.clientWidth,behavior:'smooth'});break}
     case 'pick-cat':{captureSheet();const s=UI.esheet;s.cat=b.dataset.id;const c=catById(s.t,s.cat);if(s.t==='in'&&c)s.tax=c.tax||'none';if(s.cat==='salary'&&!s.slip)slipPrefill(s);
-      s.pick=false;s.adding=null;s.q='';renderPicker();refreshForm();break}
+      s.pick=false;s.adding=null;s.q='';renderPicker();refreshForm();if(!s.id&&s.inline&&num(s.amt)>0&&!needsDetail(s.t,c)){const btn=document.querySelector('[data-act=save-entry]');if(btn)btn.click()}break}
     case 'new-cat':captureSheet();UI.esheet.adding=b.dataset.g;UI.esheet.addSub=b.dataset.sub||'';UI.esheet.ncIcon='tag';UI.esheet.ncName='';regrid();setTimeout(()=>{const n=$('#nc-name');if(n)n.focus()},40);break;
     case 'nc-icon':UI.esheet.ncIcon=b.dataset.i;document.querySelectorAll('.ipick.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');break;
     case 'nc-cancel':captureSheet();UI.esheet.adding=null;regrid();break;
@@ -2539,7 +2581,7 @@ function addTodo(){const inp=$('#todo-in');if(!inp||!UI.sheet)return;const text=
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='todo-in'){e.preventDefault();addTodo();return}if(e.key==='Escape'&&(UI.sheet||UI.esheet)){UI.sheet=null;UI.esheet=null;renderSheet()}});
 document.addEventListener('change',ev=>{
   const t=ev.target;const key=mkey(UI.y,UI.m);
-  if(t.id==='e-amt'&&UI.esheet&&num(t.value)>0&&!UI.esheet.cat&&!UI.esheet.pick){captureSheet();UI.esheet.pick=true;UI.esheet.pickT=Date.now();UI.esheet.pi=null;UI.esheet.q='';renderPicker();return}
+  if(t.id==='e-amt'&&UI.esheet&&num(t.value)>0&&!UI.esheet.cat&&!UI.esheet.pick){captureSheet();const h=$('.qe-hint');if(h)h.textContent='แตะหมวดเพื่อบันทึกทันที ✨';return}
   if(t.id==='m-wh'){const mw=getM(key,true);mw.withheld=num(t.value);mw.whSet=t.value.trim()!=='';touch(key);return}
   if(t.id==='m-sal'){const mo=getM(key,true);mo.salary=t.value.trim()===''?null:num(t.value);touch(key);return}
   if(t.dataset.set){S[t.dataset.set]=num(t.value);S.sample=false;touch('settings');return}
@@ -2552,6 +2594,7 @@ document.addEventListener('change',ev=>{
   if(t.dataset.cbud){S.catBudget=Object.assign({},S.catBudget||{});const v=num(t.value);if(v>0)S.catBudget[t.dataset.cbud]=v;else delete S.catBudget[t.dataset.cbud];touch('settings');const e=$('#cb-tot');if(e)e.textContent='฿'+fmt(sum(cbList().map(x=>x[1])));return}
   if(t.dataset.lag){S.payLag=Object.assign({},S.payLag||{});S.payLag[t.dataset.lag]=num(t.value);S.sample=false;touch('settings');render();return}
   if(t.id==='mp-ysel'){UI.mpy=+t.value;renderSheet();return}
+  if(t.id==='e-day'&&UI.esheet&&UI.esheet.inline){captureSheet();refreshForm();return}
   if(t.id==='cneu-exp'){S.cneu.exp=t.value;touch('settings');renderSheet();return}
   if(t.id==='cneu-req'){S.cneu.req=num(t.value)||50;touch('settings');renderSheet();return}
   if(t.id==='notif-dev'){if(t.checked){try{Notification.requestPermission().then(p=>{S.notifOn=p==='granted';touch('settings');if(p==='granted'){try{localStorage.removeItem('nr-notified')}catch(e){}devNotify();toast('เปิดแจ้งเตือนแล้ว')}else{toast('เครื่องนี้ไม่อนุญาตแจ้งเตือน');renderSheet()}})}catch(e){toast('เบราว์เซอร์นี้ไม่รองรับแจ้งเตือน');t.checked=false}}else{S.notifOn=false;touch('settings')}return}
@@ -2580,7 +2623,7 @@ document.addEventListener('input',ev=>{
       if(t.value.trim()===''||num(t.value)===def)delete mo.pay[d][id];else mo.pay[d][id]=num(t.value);if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}
     touch(key);const el=$('#day-pay');if(el)el.textContent='฿'+fmt(dayPay(mo,d,isHol(UI.y,UI.m,+d,mo)));needRender=true;return}
   if(t.dataset.slip&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.v[t.dataset.slip]=t.value;if(UI.esheet.slip.auto)UI.esheet.slip.auto[t.dataset.slip]=false;slipRefresh();return}
-  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
+  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;{const h=$('.qe-hint');if(h&&!UI.esheet.id)h.textContent=num(t.value)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
   if(t.id==='e-q'&&UI.esheet){UI.esheet.q=t.value;regrid();return}
   if(t.id==='what'){const box=$('#taxResults');box.dataset.what=t.value;const W=num(t.value);const r=taxCalc(UI.ty);const w=taxCalc(UI.ty,{other:W});
     $('#what-v').textContent='฿'+fmt(W);$('#what-r').textContent=`฿${fmt(w.tax)} (ประหยัด ฿${fmt(r.tax-w.tax)})`}
