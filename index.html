@@ -137,6 +137,8 @@ details.sec[open] summary::before{content:"▾"}
 details.sec summary span:first-of-type{flex:1;margin-left:8px}
 details.sec[open] summary{margin-bottom:10px}
 details.sec>*+*:not(summary){margin-top:8px}
+.pend-next{position:relative;display:flex;align-items:center;gap:8px;font-size:12.5px;background:var(--soft);color:var(--primary-deep);padding:7px 10px 9px;border-radius:12px;overflow:hidden}.pend-next span{flex:1;min-width:0}.pend-next .btn{padding:4px 12px!important;min-height:0!important}.pend-next i{position:absolute;left:0;bottom:0;height:3px;background:var(--primary);width:100%;transform-origin:left;animation:pendbar var(--ms) linear forwards}@keyframes pendbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.qe-note.top{margin:0}
 .done-note{font-size:13px;color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--surface));padding:6px 10px;border-radius:8px}
 .sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pick{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}
@@ -1331,7 +1333,8 @@ function renderSheetInner(){
     <div class="sheet-head"><button class="icon-btn" data-act="sheet-prev" aria-label="วันก่อนหน้า">‹</button>
       <div style="text-align:center;min-width:0"><div class="eyebrow">${we?'วันหยุดสุดสัปดาห์':(hol?'วันหยุดนักขัตฤกษ์':'วันทำการ')}</div><h2>${TH_DL[wd]} ${+d} ${TH_M[UI.m-1]} ${UI.y+543}</h2></div>
       <button class="icon-btn" data-act="sheet-next" aria-label="วันถัดไป">›</button><button class="icon-btn" data-act="sheet-close" aria-label="ปิด">×</button></div>
-    ${last?`<div class="done-note">✓ ${dayLabel(last.d,true)} = ${last.ids.map(id=>esc((typeById(id)||{}).name||'')).join(' + ')} · ต่อด้วยวันนี้ได้เลย <button class="lnk" data-act="sheet-prev">‹ แก้</button></div>`:''}
+    ${UI.pendNext&&UI.pendNext.d===d?`<div class="pend-next" style="--ms:${NEXT_MS-(Date.now()-UI.pendNext.at)}ms"><span>ควบเวร? แตะเวรที่ 2 ได้เลย</span><button class="lnk" data-act="stay-day">อยู่วันนี้</button><button class="btn sm primary" data-act="go-next">ถัดไป ›</button><i></i></div>`:''}
+    ${last&&!(UI.pendNext&&UI.pendNext.d===d)?`<div class="done-note">✓ ${dayLabel(last.d,true)} = ${last.ids.map(id=>esc((typeById(id)||{}).name||'')).join(' + ')} · ต่อด้วยวันนี้ได้เลย <button class="lnk" data-act="sheet-prev">‹ แก้</button></div>`:''}
     ${arr.length?`<div class="row small"><span class="muted">วันนี้:</span>${arr.map(id=>{const t=typeById(id);return t?`<span class="chip k${t.color} ${ots.includes(id)?'otc':''}">${esc(t.code)} ${esc(t.name)}${ots.includes(id)?' · OT':''}${tlabel(t)?' '+tlabel(t):''}</span>`:''}).join('')}</div>`:''}
     <div class="seg"><button class="${otm?'':'on'}" data-act="shmode" data-v="reg">ลงเป็นเวรปกติ</button><button class="${otm?'on ot':''}" data-act="shmode" data-v="ot">ลงเป็น OT</button></div>
     <div class="qgrid ${otm?'otmode':''}">${opts.map(ids=>{const t=typeById(ids[0]);const pv=oPay(ids);const isot=ids.length===1&&arr.includes(ids[0])&&ots.includes(ids[0]);return `<button class="q ${isOn(ids)?'on':''} ${t.work?'':'nw'}" style="--c:var(--c${t.color})" data-act="set-day" data-ids="${ids.join(',')}">${isot?'<em class="otb">OT</em>':''}<b>${ids.length===1?shIco(ids[0],'qi',typeById(ids[0]).work&&(otm||isot)):''}${ids.map(id=>esc(typeById(id).code)).join('')}</b><span>${esc(oName(ids))}</span><small>${[ids.length===1?tshort(t):'',pv?'฿'+fmt(pv):''].filter(Boolean).join(' · ')||'&nbsp;'}</small></button>`}).join('')}</div>
@@ -1990,12 +1993,11 @@ function entryForm(inline){
   return `${inline?`<div class="qe-head"><h2 class="h-ico"><img src="${IMG.money}" alt="">จดรายรับ-รายจ่าย</h2></div>`:`<div class="row" style="justify-content:space-between"><h2>${s.id?'แก้ไขรายการ':'บันทึก'+(t==='in'?'รายรับ':'รายจ่าย')}</h2><button class="icon-btn" data-act="esheet-close" aria-label="ปิด">×</button></div>`}
     ${s.id?'':`<div class="qe-type"><button class="ex ${t==='ex'?'on':''}" data-act="es-type" data-v="ex">− รายจ่าย</button><button class="in ${t==='in'?'on':''}" data-act="es-type" data-v="in">+ รายรับ</button></div>`}
     <div class="qe-amt ${t}"><span>฿</span><input id="e-amt" class="num" inputmode="decimal" value="${esc(s.amt||'')}" placeholder="0" autocomplete="off" aria-label="จำนวนเงิน"></div>
+    <input id="e-note" class="qe-note top" value="${esc(s.note||'')}" maxlength="80" placeholder="📝 หมายเหตุ (ไม่บังคับ) ${t==='in'?'เช่น เวรนอก 2 เวร':'เช่น ข้าวมันไก่ · กาแฟ'}" aria-label="หมายเหตุ">
     <div class="qe-cats" role="group" aria-label="แตะหมวดเพื่อบันทึก">${qc.map(c=>`<button type="button" class="qc ${s.cat===c.id?'on':''}" data-act="qe-cat" data-id="${esc(c.id)}">${ico(c,'sm')}<span>${esc(c.name.split(/ \/ | \(/)[0])}</span></button>`).join('')}<button type="button" class="qc all" data-act="cat-open"><span class="ico sm plus">⋯</span><span>ทั้งหมด</span></button></div>
-    <p class="qe-hint small muted">${s.id?'แตะหมวดเพื่อเปลี่ยน แล้วกดบันทึก':num(s.amt)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}</p>
+    <p class="qe-hint small muted">${s.id?'แตะหมวดเพื่อเปลี่ยน แล้วกดบันทึก':num(s.amt)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน (และหมายเหตุถ้ามี) แล้วแตะหมวด · บันทึกทันที'}</p>
     <div class="qe-day">${dayChips.map(([d,l])=>`<button type="button" class="${s.d===d?'on':''}" data-act="qe-day" data-v="${d}">${l}</button>`).join('')}
-      <label class="${otherDay||!dayChips.length?'on':''}"><span>${otherDay||!dayChips.length?dayLabel(s.d,true):'วันอื่น'}</span><select id="e-day" aria-label="เลือกวันที่">${Array.from({length:dim},(_,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.d?'selected':''}>${dayLabel(pad(i+1),true)}</option>`).join('')}</select></label>
-      <button type="button" class="more ${showMore?'open':''}" data-act="qe-more">${showMore?'ซ่อน':'+ หมายเหตุ'}</button></div>
-    ${showMore?`<input id="e-note" class="qe-note" value="${esc(s.note||'')}" maxlength="80" placeholder="หมายเหตุ ${t==='in'?'เช่น เวรนอก 2 เวร':'เช่น ข้าวหลังลงเวรดึก'}">`:''}
+      <label class="${otherDay||!dayChips.length?'on':''}"><span>${otherDay||!dayChips.length?dayLabel(s.d,true):'วันอื่น'}</span><select id="e-day" aria-label="เลือกวันที่">${Array.from({length:dim},(_,i)=>`<option value="${pad(i+1)}" ${pad(i+1)===s.d?'selected':''}>${dayLabel(pad(i+1),true)}</option>`).join('')}</select></label></div>
     ${t==='in'&&s.cat==='salary'?'<p class="small muted sl-note">ใส่ยอดเงินเดือนก่อนหัก · เงินเพิ่ม (เช่น พ.ต.ส.) คิดจากตั้งค่าให้อยู่แล้ว</p>':''}
     <label id="bankrow" ${sel&&sel.dep?'':'hidden'}>ธนาคาร<select id="e-bank"><option value="">— เลือกธนาคาร —</option>${BANKS.map(b=>`<option ${b===(s.bank||'')?'selected':''}>${b}</option>`).join('')}</select></label>
     ${t==='in'&&s.cat==='salary'?slipPanel(s):t==='in'&&sel?`<div class="taxpick"><div class="tp-h"><img src="${IMG.tax}" alt="">ประเภทเงินได้ทางภาษี</div><input type="hidden" id="e-tax" value="${esc(s.tax||'none')}">
@@ -2367,7 +2369,11 @@ function settingsAll(){
 
 /* ---------- toast ---------- */
 let toastT=null;
-function toast(msg,undo){const el=$('#toast');el.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?'<button data-act="undo">เลิกทำ</button>':''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{el.innerHTML='';UI.lastUndo=null},5000)}
+const NEXT_MS=2200;
+function armNext(d){clearTimeout(UI.pendT);UI.pendNext={d,at:Date.now()};UI.pendT=setTimeout(()=>{if(UI.pendNext&&UI.pendNext.d===d&&UI.sheet===d){UI.pendNext=null;doNext(d)}},NEXT_MS)}
+function doNext(d){const key=mkey(UI.y,UI.m);const mo=getM(key,false);const ids=(mo.shifts[d]||[]).slice();UI.lastSet=ids.length?{d,ids}:null;const dim=new Date(UI.y,UI.m,0).getDate();
+  if(+d<dim){UI.sheet=pad(+d+1);render();return}UI.sheet=null;render();toast('ลงเวรครบทั้งเดือนแล้ว 🎉')}
+function toast(msg,undo,extra){const el=$('#toast');el.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${extra||''}${undo?'<button data-act="undo">เลิกทำ</button>':''}</div>`;clearTimeout(toastT);toastT=setTimeout(()=>{el.innerHTML='';UI.lastUndo=null},5000)}
 
 /* ---------- events ---------- */
 document.addEventListener('click',async ev=>{
@@ -2446,14 +2452,17 @@ document.addEventListener('click',async ev=>{
         if(has&&isot===want)toggleShift(d,id);
         else if(has){setOT(mo,d,id,want);if(mo.pay[d]){delete mo.pay[d][id];if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}}
         else{const wasEmpty=!(mo.shifts[d]||[]).length;toggleShift(d,id);setOT(mo,d,id,want);
-          if(UI.autoNext&&wasEmpty){touch(key);UI.lastSet={d,ids:[id]};const dim=new Date(UI.y,UI.m,0).getDate();if(+d<dim){UI.sheet=pad(+d+1);render();break}UI.sheet=null;render();toast('ลงเวรครบทั้งเดือนแล้ว 🎉');break}}
+          if(UI.autoNext&&wasEmpty){touch(key);armNext(d);render();break}
+          if(UI.pendNext&&UI.pendNext.d===d){touch(key);armNext(d);render();break}}
         UI.lastSet=null;touch(key);render();break}const cur=mo.shifts[d]||[];
       const same=cur.length===ids.length&&ids.every(i=>cur.includes(i));
       if(same){delete mo.shifts[d];delete mo.pay[d];UI.lastSet=null}
       else{mo.shifts[d]=sortIds(ids.slice());if(mo.otShifts[d]){mo.otShifts[d]=mo.otShifts[d].filter(x=>ids.includes(x));if(!mo.otShifts[d].length)delete mo.otShifts[d]}if(mo.pay[d]){for(const k in mo.pay[d])if(!ids.includes(k))delete mo.pay[d][k];if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}
         UI.lastSet=null}
       touch(key);render();break}
-    case 'sheet-prev':case 'sheet-next':{let d=+UI.sheet+(act==='sheet-next'?1:-1);
+    case 'go-next':{const d=UI.sheet;clearTimeout(UI.pendT);UI.pendNext=null;if(d)doNext(d);break}
+    case 'stay-day':clearTimeout(UI.pendT);UI.pendNext=null;render();break;
+    case 'sheet-prev':case 'sheet-next':{clearTimeout(UI.pendT);UI.pendNext=null;let d=+UI.sheet+(act==='sheet-next'?1:-1);
       if(d<1){UI.m--;if(UI.m<1){UI.m=12;UI.y--}d=new Date(UI.y,UI.m,0).getDate()}
       else if(d>new Date(UI.y,UI.m,0).getDate()){UI.m++;if(UI.m>12){UI.m=1;UI.y++}d=1}
       UI.sheet=pad(d);render();break}
@@ -2547,10 +2556,10 @@ document.addEventListener('click',async ev=>{
       const bdg=totalBudget();const c0=s.t==='ex'?monthCalc(key):null;const exp0=c0?c0.exp:0;const cb=s.t==='ex'?num((S.catBudget||{})[s.cat]):0;const ce0=c0?(c0.byCat[s.cat]||0):0;
       let eid=s.id;if(s.id){const e=mo.entries.find(x=>x.id===s.id);if(e)Object.assign(e,data)}else{eid=uidGen();mo.entries.push(Object.assign({id:eid},data))}
       if(s.t==='in'&&s.cat==='salary'){mo.entries=mo.entries.filter(x=>x.slipOf!==eid);if(s.slip&&s.slip.on)for(const x of (s.slip.ex||[])){const a=r2(num(x.amt));if(a<=0)continue;const c=catById('in',x.cat)||{};mo.entries.push({id:uidGen(),slipOf:eid,bank:data.bank,d:s.d,t:'in',cat:x.cat,amt:a,note:'ในสลิปเงินเดือน',tax:c.tax||'401',wh:0})}}
-      UI.selDay=s.d;UI.esheet=s.inline?newInline(s.t,s.d):null;touch(key);render();let bn='';if(s.t==='ex'){const c1=monthCalc(key);const e1=c1.exp;const ce1=c1.byCat[s.cat]||0;const cn=(catById('ex',s.cat)||{}).name||'';
+      UI.lastSaved={key,id:eid};UI.selDay=s.d;UI.esheet=s.inline?newInline(s.t,s.d):null;touch(key);render();let bn='';if(s.t==='ex'){const c1=monthCalc(key);const e1=c1.exp;const ce1=c1.byCat[s.cat]||0;const cn=(catById('ex',s.cat)||{}).name||'';
         if(cb&&ce0<=cb&&ce1>cb)bn=`บันทึกแล้ว · ${cn} เกินงบ ฿${fmt(ce1-cb)}`;else if(cb&&ce0<cb*.8&&ce1>=cb*.8)bn=`บันทึกแล้ว · ${cn} ใช้ไป ${Math.round(ce1/cb*100)}% ของงบ`;
         else if(bdg&&exp0<=bdg&&e1>bdg)bn='บันทึกแล้ว · ใช้เกินงบเดือนนี้แล้วนะคะ';else if(bdg&&exp0<bdg*.8&&e1>=bdg*.8&&e1<=bdg)bn='บันทึกแล้ว · ใช้ไปแล้ว 80% ของงบเดือนนี้';}
-      toast(bn||(s.id?'แก้ไขรายการแล้ว':(s.t==='in'?'บันทึกรายรับแล้ว':'บันทึกรายจ่ายแล้ว')));break}
+      toast(bn||(s.id?'แก้ไขรายการแล้ว':(s.t==='in'?'บันทึกรายรับแล้ว':'บันทึกรายจ่ายแล้ว')),false,(!s.id&&!data.note&&!bn)?`<button data-act="edit-entry" data-id="${eid}">+ หมายเหตุ</button>`:'');break}
     case 'del-entry':{const mo=getM(key,true);const i=mo.entries.findIndex(e=>e.id===b.dataset.id);if(i<0)break;UI.lastUndo={key,data:clone(mo)};mo.entries.splice(i,1);touch(key);render();toast('ลบรายการแล้ว',true);break}
     case 'esheet-del':{const mo=getM(key,true);const i=mo.entries.findIndex(e=>e.id===UI.esheet.id);UI.esheet=null;if(i<0){render();break}
       UI.lastUndo={key,data:clone(mo)};const did=mo.entries[i].id;mo.entries.splice(i,1);mo.entries=mo.entries.filter(x=>x.slipOf!==did);touch(key);render();toast('ลบรายการแล้ว',true);break}
@@ -2669,7 +2678,7 @@ document.addEventListener('input',ev=>{
   if(t.dataset.slipx!=null&&UI.esheet&&UI.esheet.slip){const x=(UI.esheet.slip.ex||[])[+t.dataset.slipx];if(x)x.amt=t.value;slipRefresh();return}
   if(t.id==='sl-real'&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.net=t.value;slipRefresh();return}
   if(t.dataset.slip&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.v[t.dataset.slip]=t.value;if(UI.esheet.slip.auto)UI.esheet.slip.auto[t.dataset.slip]=false;slipRefresh();return}
-  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;slipRefresh();{const h=$('.qe-hint');if(h&&!UI.esheet.id)h.textContent=num(t.value)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
+  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;slipRefresh();{const h=$('.qe-hint');if(h&&!UI.esheet.id)h.textContent=num(t.value)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน (และหมายเหตุถ้ามี) แล้วแตะหมวด · บันทึกทันที'}if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
   if(t.id==='e-q'&&UI.esheet){UI.esheet.q=t.value;regrid();return}
   if(t.id==='what'){const box=$('#taxResults');box.dataset.what=t.value;const W=num(t.value);const r=taxCalc(UI.ty);const w=taxCalc(UI.ty,{other:W});
     $('#what-v').textContent='฿'+fmt(W);$('#what-r').textContent=`฿${fmt(w.tax)} (ประหยัด ฿${fmt(r.tax-w.tax)})`}
