@@ -733,6 +733,15 @@ html.fitpage #view .cal{grid-template-rows:auto repeat(var(--rows,5),minmax(40px
 .sl-edit{display:flex;flex-wrap:wrap;gap:6px}.sl-edit button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer}.sl-edit button.on{background:var(--soft);border-color:var(--primary);color:var(--accent)}
 .sl-sum{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}.sl-sum div{display:flex;justify-content:space-between;font-size:13.5px}.sl-sum .net{font-family:var(--f-display);font-size:15px}.sl-sum .net b{color:var(--good);font-size:17px}
 .sl-note{margin:-4px 2px 0}
+.sl-tip{margin:0;font-size:12px;color:#7A6BB0;background:#F3EFFC;border-radius:10px;padding:5px 9px}
+.sl-cap{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}.sl-cap small{font-weight:400}
+.sl-r em{display:block;font-style:normal;font-size:10.5px;color:var(--muted);opacity:.8}
+.sl-r.chg{background:#FFF6E6;border-radius:8px;padding-left:6px;padding-right:4px}.sl-r.chg input{border-color:#F2C27B!important}
+.sl-x input{width:36%}.sl-del{border:0;background:none;color:#C8665A;font-size:18px;cursor:pointer;padding:0 2px}
+.sl-chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.sl-chips button{border:1px dashed #A8D5C2;background:#fff;color:#3E8E73;border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+.sl-chips.fix button{border-style:solid;border-color:#F2C27B;color:#B7791F}.sl-chips small{font-size:11px;color:var(--muted);width:100%}
+.sl-real{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin-top:2px}.sl-real input{width:42%;max-width:150px;text-align:right;padding:5px 10px!important;border-radius:10px!important;background:#fff!important}
+.sl-ok{margin:0;font-size:12px}.sl-ok.good{color:var(--good)}.sl-ok.bad{color:#C8665A}
 
 .guide{background:linear-gradient(180deg,#F1FAF6,#FFFDF5);border:1.5px solid color-mix(in srgb,var(--primary) 55%,var(--line));border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;position:sticky;top:6px;z-index:5;box-shadow:0 6px 16px rgba(80,150,130,.12)}
 .gsteps{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.gsteps span{white-space:nowrap;padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line)}.gsteps span.on{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);font-weight:600}
@@ -1922,21 +1931,36 @@ async function copyShareText(){const txt=shareText();
   toast('กดค้างที่ข้อความเพื่อคัดลอก')}
 const SLIP_SPECIAL=['wh','sso','pvd'];
 const SLIP_DEF=['coopdep','home','coop','edu','util'];
-function slipItems(){const L=Array.isArray(S.slipItems)?S.slipItems:(S.empType==='gov'?['g_funeral','coopdep','coop','g_gsb','g_quarter','util']:SLIP_DEF);return L.filter(k=>catById('ex',k))}
-const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:S.empType==='gov'?'ประกันสังคม (ข้าราชการไม่มี)':'ประกันสังคม',pvd:S.empType==='gov'?'กบข.':'กองทุนสำรองฯ / กบข.',util:'ค่าไฟฟ้า / น้ำ',home:'ค่าผ่อนบ้าน / คอนโด',coop:'ค่าผ่อนหนี้สหกรณ์',edu:'ค่าผ่อนหนี้ กยศ.'})[k]||((catById('ex',k)||{}).name||k);
+function slipItems(){const L=Array.isArray(S.slipItems)?S.slipItems:(S.empType==='gov'?['util','edu','coopdep','coop','g_funeral','g_gsb']:SLIP_DEF);return L.filter(k=>catById('ex',k))}
+const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:'ประกันสังคม',pvd:S.empType==='gov'?'กบข.':'กองทุนสำรองฯ / กบข.',util:'ค่าสาธารณูปโภค (ไฟ/น้ำ)',home:'ค่าผ่อนบ้าน / คอนโด',coop:'ค่าผ่อนหนี้สหกรณ์',edu:'เงินกู้ กยศ. / กรอ.',coopdep:'สหกรณ์ออมทรัพย์ (ฝาก)'})[k]||((catById('ex',k)||{}).name||k);
+function slipLast(id){const ks=Object.keys(M).sort().reverse();for(const k of ks){const L=(M[k].entries||[]).filter(e=>e.cat==='salary'&&e.slip&&e.id!==id);if(L.length){const e=L[L.length-1];const xs=(M[k].entries||[]).filter(x=>x.slipOf===e.id).map(x=>({cat:x.cat,amt:''}));return {v:e.slip,xs}}}return null}
+const SLIP_XCATS=()=>S.empType==='gov'?['g_pts','g_ot','g_pos','g_p4p','g_cost','g_f11','ot','extra']:['ot','extra','bonus','commission','wother'];
 function slipPrefill(s){const amt=num(s.amt)||num(S.salary);if(!num(s.amt)&&amt)s.amt=String(amt);
-  let last=null;const ks=Object.keys(M).sort().reverse();for(const k of ks){const e=(M[k].entries||[]).find(e=>e.cat==='salary'&&e.slip&&e.id!==s.id);if(e){last=e.slip;break}}
+  const L0=slipLast(s.id);let last=L0?L0.v:null;
   const v={};v.wh=last&&last.wh!=null?last.wh:(num(S.whDefault)||'');v.sso=last&&last.sso!=null?last.sso:(S.sso?Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage)):'');
   v.pvd=last&&last.pvd!=null?last.pvd:(num(S.pvdPct)?r2(amt*num(S.pvdPct)/100):'');for(const k of slipItems())v[k]=last&&last[k]!=null?last[k]:'';
-  s.slip={on:true,v,auto:{sso:!(last&&last.sso!=null),pvd:!(last&&last.pvd!=null)}}}
-function slipPanel(s){const sl=s.slip||{on:true,v:{}};const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sl.on?sum(keys.map(k=>num(sl.v[k]))):0;const net=num(s.amt)-tot;
+  s.slip={on:true,v,last:last||null,ex:L0?L0.xs:[],auto:{sso:!(last&&last.sso!=null),pvd:!(last&&last.pvd!=null)}}}
+function slipCalc(s){const sl=s.slip;const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sum(keys.map(k=>num(sl.v[k])));const xin=sum((sl.ex||[]).map(x=>num(x.amt)));const net=r2(num(s.amt)+xin-tot);const real=sl.net===''||sl.net==null?null:num(sl.net);return {keys,tot,xin,net,real,diff:real==null?0:r2(net-real)}}
+function slipPanel(s){const sl=s.slip||{on:true,v:{}};if(!sl.ex)sl.ex=[];const C=slipCalc(Object.assign({},s,{slip:sl}));const {keys,tot,xin,net}=C;const last=sl.last||null;
   const cand=cats('ex').filter(c=>(c.g==='fixed'||c.id==='coopdep'||c.id==='util'||(c.g==='save'&&c.sub==='welfare'))&&!['pvd','gpf','fother','welother'].includes(c.id));
-  return `<div class="slipbox ${sl.on?'':'off'}"><div class="sl-h"><span><img src="${IMG.slip}" alt="">รายการหักจากเงินเดือน</span><button type="button" class="tgl ${sl.on?'on':''}" data-act="slip-tog" role="switch" aria-checked="${sl.on}" aria-label="เปิดรายการหัก"><i></i></button></div>
-    ${sl.on?`<div class="sl-rows">${keys.map(k=>`<label class="sl-r"><span>${esc(slipLab(k))}</span><input class="num" data-slip="${k}" inputmode="decimal" value="${esc(sl.v[k]===0?'0':(sl.v[k]||''))}" placeholder="0.00"></label>`).join('')}</div>
+  const chg=k=>last&&last[k]!=null&&String(sl.v[k]??'')!==''&&num(sl.v[k])!==num(last[k]);
+  const row=k=>`<label class="sl-r ${chg(k)?'chg':''}" data-slr="${k}"><span>${esc(slipLab(k))}${last&&last[k]!=null?`<em>เดือนก่อน ${fmt(last[k])}</em>`:''}</span><input class="num" data-slip="${k}" inputmode="decimal" value="${esc(sl.v[k]===0?'0':(sl.v[k]??''))}" placeholder="${last&&last[k]!=null?fmt(last[k]):'0.00'}"></label>`;
+  const xc=SLIP_XCATS().filter(id=>catById('in',id));
+  return `<div class="slipbox ${sl.on?'':'off'}"><div class="sl-h"><span><img src="${IMG.slip}" alt="">กรอกตามสลิปเงินเดือน</span><button type="button" class="tgl ${sl.on?'on':''}" data-act="slip-tog" role="switch" aria-checked="${sl.on}" aria-label="เปิดรายการหัก"><i></i></button></div>
+    ${sl.on?`${last?'<p class="sl-tip">✨ ใช้ยอดเดือนก่อนให้แล้ว · แก้เฉพาะช่องที่เปลี่ยน</p>':''}
+    <div class="sl-cap">รายได้อื่นในสลิป <small>(ตกเบิก พ.ต.ส. · OT ฯลฯ)</small></div>
+    ${sl.ex.length?`<div class="sl-rows">${sl.ex.map((x,i)=>`<div class="sl-r sl-x"><span>${esc((catById('in',x.cat)||{}).name||x.cat)}</span><input class="num" data-slipx="${i}" inputmode="decimal" value="${esc(x.amt??'')}" placeholder="0.00"><button type="button" class="sl-del" data-act="slipx-del" data-i="${i}" aria-label="ลบ">×</button></div>`).join('')}</div>`:''}
+    <div class="sl-chips">${xc.slice(0,s.slipXAll?99:4).map(id=>`<button type="button" data-act="slipx-add" data-id="${id}">+ ${esc((catById('in',id)||{}).name.replace('ค่าตอบแทน','').trim()||id)}</button>`).join('')}${xc.length>4&&!s.slipXAll?'<button type="button" data-act="slipx-all">อื่นๆ…</button>':''}</div>
+    <div class="sl-cap">รายการหัก</div>
+    <div class="sl-rows">${keys.map(row).join('')}</div>
     ${s.slipEdit?`<div class="sl-edit">${cand.map(c=>`<button type="button" class="${slipItems().includes(c.id)?'on':''}" data-act="slip-item" data-id="${c.id}">${slipItems().includes(c.id)?'✓ ':'+ '}${esc(slipLab(c.id))}</button>`).join('')}</div>`:''}
-    <button type="button" class="sl-cfg" data-act="slip-edit">${s.slipEdit?'เสร็จ':'เพิ่ม / ลดรายการ'}</button>
-    <div class="sl-sum"><div><span>รวมหัก</span><b class="num" id="sl-tot">฿${fmt(tot)}</b></div><div class="net"><span>เงินได้สุทธิ</span><b class="num" id="sl-net">฿${fmt(net)}</b></div></div>`:'<p class="small muted" style="margin:0">เปิดเพื่อใส่ภาษี ประกันสังคม และรายการหักตามสลิป</p>'}</div>`}
-function slipRefresh(){const s=UI.esheet;if(!s||!s.slip)return;const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sum(keys.map(k=>num(s.slip.v[k])));const a=$('#sl-tot'),b=$('#sl-net');if(a)a.textContent='฿'+fmt(tot);if(b)b.textContent='฿'+fmt(num(s.amt)-tot)}
+    <button type="button" class="sl-cfg" data-act="slip-edit">${s.slipEdit?'เสร็จ':'เพิ่ม / ลดรายการหัก'}</button>
+    <div class="sl-sum"><div id="sl-inrow" ${xin?'':'hidden'}><span>รวมรับ</span><b class="num" id="sl-in">฿${fmt(num(s.amt)+xin)}</b></div><div><span>รวมหัก</span><b class="num" id="sl-tot">฿${fmt(tot)}</b></div><div class="net"><span>คงเหลือ (คำนวณ)</span><b class="num" id="sl-net">฿${fmt(net)}</b></div>
+    <label class="sl-real"><span>ยอดเข้าบัญชีจริง</span><input class="num" id="sl-real" inputmode="decimal" value="${esc(sl.net??'')}" placeholder="ไม่บังคับ"></label><div id="sl-chk">${slipChk(s)}</div></div>`:'<p class="small muted" style="margin:0">เปิดเพื่อใส่ภาษี ประกันสังคม และรายการหักตามสลิป</p>'}</div>`}
+function slipChk(s){const C=slipCalc(s);if(C.real==null)return '<p class="sl-ok muted">ใส่ยอดสุทธิในสลิปเพื่อเช็กว่ากรอกครบ</p>';if(Math.abs(C.diff)<0.005)return '<p class="sl-ok good">✓ ตรงกับสลิปแล้ว</p>';
+  return `<p class="sl-ok bad">ต่างจากสลิป ฿${fmt(Math.abs(C.diff))} ${C.diff>0?'(หักยังไม่ครบ)':'(หักเกิน)'}</p><div class="sl-chips fix"><small>ปรับส่วนต่างที่</small>${C.keys.map(k=>`<button type="button" data-act="slip-fix" data-k="${k}">${esc(slipLab(k).replace(/\s*\(.*\)/,''))}</button>`).join('')}</div>`}
+function slipRefresh(){const s=UI.esheet;if(!s||!s.slip||!s.slip.on)return;const C=slipCalc(s);const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent='฿'+fmt(v)};set('sl-tot',C.tot);set('sl-net',C.net);set('sl-in',num(s.amt)+C.xin);const ir=$('#sl-inrow');if(ir)ir.hidden=!C.xin;const ck=$('#sl-chk');if(ck)ck.innerHTML=slipChk(s);
+  const last=s.slip.last;document.querySelectorAll('[data-slr]').forEach(r=>{const k=r.dataset.slr;const v=s.slip.v[k];r.classList.toggle('chg',!!(last&&last[k]!=null&&String(v??'')!==''&&num(v)!==num(last[k])))})}
 const newInline=(t,d)=>({inline:true,_fresh:true,t:t||'ex',d:d||curDay(),cat:null,amt:'',note:'',tax:t==='in'?'401':'',wh:'',q:'',adding:null});
 function quickCats(t){const cnt={};const now=new Date();for(let i=0;i<3;i++){const k=keyShift(mkey(now.getFullYear(),now.getMonth()+1),i);for(const e of ((M[k]||{}).entries||[]))if(e.t===t&&catById(t,e.cat))cnt[e.cat]=(cnt[e.cat]||0)+1}
   const def=t==='ex'?['food','travel','shop','util','household','health','work','fun']:['salary','side','ot','bonus','g_pts','extra','gift','other'];
@@ -1980,7 +2004,7 @@ function catGrid(){const s=UI.esheet;const q=(s.q||'').trim();const list=cats(s.
 function newCatForm(g){const s=UI.esheet;return `<div class="newcat"><label>ชื่อหมวดหมู่ใหม่<input id="nc-name" maxlength="30" value="${esc(s.ncName||'')}" placeholder="เช่น ค่ากาแฟ"></label>
   <div class="icons">${ICON_CHOICES.map(i=>`<button class="ipick ${s.ncIcon===i?'on':''}" data-act="nc-icon" data-i="${i}" aria-label="ไอคอน ${i}"><i data-lucide="${i}"></i><span class="ini">${i[0]}</span></button>`).join('')}</div>
   <div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="nc-cancel">ยกเลิก</button><button class="btn sm primary" data-act="nc-save" data-g="${g}">เพิ่มหมวด</button></div></div>`}
-function captureSheet(){const s=UI.esheet;if(!s)return;if(s.slip)document.querySelectorAll('[data-slip]').forEach(i=>{s.slip.v[i.dataset.slip]=i.value});if(document.getElementById('e-bank'))s.bank=document.getElementById('e-bank').value;const g=id=>document.getElementById(id);
+function captureSheet(){const s=UI.esheet;if(!s)return;if(s.slip){document.querySelectorAll('[data-slip]').forEach(i=>{s.slip.v[i.dataset.slip]=i.value});document.querySelectorAll('[data-slipx]').forEach(i=>{const x=(s.slip.ex||[])[+i.dataset.slipx];if(x)x.amt=i.value});const rl=document.getElementById('sl-real');if(rl)s.slip.net=rl.value}if(document.getElementById('e-bank'))s.bank=document.getElementById('e-bank').value;const g=id=>document.getElementById(id);
   if(g('e-amt'))s.amt=g('e-amt').value;if(g('e-day'))s.d=g('e-day').value;if(g('e-note'))s.note=g('e-note').value;
   if(g('e-tax'))s.tax=g('e-tax').value;if(g('e-wh'))s.wh=g('e-wh').value;if(g('nc-name'))s.ncName=g('nc-name').value}
 function cpPanels(t){const all=cats(t);
@@ -2469,10 +2493,14 @@ document.addEventListener('click',async ev=>{
     case 'selday':UI.selDay=b.dataset.d;render();break;
     case 'new-entry':UI.esheet={t:b.dataset.t,d:curDay(),cat:null,amt:'',note:'',tax:b.dataset.t==='in'?'401':'',wh:'',q:'',adding:null};renderSheet();setTimeout(()=>{const a=$('#e-amt');if(a)a.focus()},60);break;
     case 'edit-entry':{const e=getM(key,false).entries.find(x=>x.id===b.dataset.id);if(!e)break;
-      UI.esheet={id:e.id,bank:e.bank||'',t:e.t,d:e.d,cat:e.cat,amt:String(e.amt),note:e.note||'',tax:e.tax||'none',wh:num(e.wh)?String(e.wh):'',q:'',adding:null};if(e.cat==='salary')UI.esheet.slip={on:!!e.slip,v:Object.assign({},e.slip||{})};render();break}
+      UI.esheet={id:e.id,bank:e.bank||'',t:e.t,d:e.d,cat:e.cat,amt:String(e.amt),note:e.note||'',tax:e.tax||'none',wh:num(e.wh)?String(e.wh):'',q:'',adding:null};if(e.cat==='salary'){const L0=slipLast(e.id);UI.esheet.slip={on:!!e.slip,v:Object.assign({},e.slip||{}),last:L0?L0.v:null,ex:getM(key,false).entries.filter(x=>x.slipOf===e.id).map(x=>({cat:x.cat,amt:String(x.amt)}))}}render();break}
     case 'esheet-close':if(UI.esheet&&UI.esheet.pick){UI.esheet.pick=false;renderPicker();break}UI.esheet=null;render();break;
     case 'slip-tog':{captureSheet();const s=UI.esheet;if(!s.slip)slipPrefill(s);else s.slip.on=!s.slip.on;refreshForm();break}
     case 'slip-edit':captureSheet();UI.esheet.slipEdit=!UI.esheet.slipEdit;refreshForm();break;
+    case 'slipx-add':{captureSheet();const s=UI.esheet;if(!s.slip)break;s.slip.ex=s.slip.ex||[];s.slip.ex.push({cat:b.dataset.id,amt:''});refreshForm();const L=document.querySelectorAll('[data-slipx]');if(L.length)L[L.length-1].focus();break}
+    case 'slipx-all':{captureSheet();UI.esheet.slipXAll=true;refreshForm();break}
+    case 'slipx-del':{captureSheet();const s=UI.esheet;s.slip.ex.splice(+b.dataset.i,1);refreshForm();break}
+    case 'slip-fix':{captureSheet();const s=UI.esheet;const C=slipCalc(s);const k=b.dataset.k;const nv=r2(num(s.slip.v[k])+C.diff);if(nv<0){toast('ปรับช่องนี้ไม่ได้ ยอดจะติดลบ');break}s.slip.v[k]=String(nv);if(s.slip.auto)s.slip.auto[k]=false;refreshForm();toast('ปรับ '+slipLab(k)+' เป็น ฿'+fmt(nv)+' แล้ว');break}
     case 'slip-item':{captureSheet();const id=b.dataset.id;let L=slipItems().slice();L=L.includes(id)?L.filter(x=>x!==id):[...L,id];S.slipItems=L;touch('settings');refreshForm();break}
     case 'guide-next':if(UI.guide===1&&UI.setSec==='pay'){UI.setSec='types';UI.guide=2;render();window.scrollTo(0,0);break}
     case 'guide-skip':S.guideDone=true;touch('settings');UI.guide=0;UI.setSec=null;UI.tab='roster';render();window.scrollTo(0,0);toast('พร้อมแล้ว! แตะเวรด้านบน แล้วแตะวันที่เพื่อลงเวร');break;
@@ -2502,14 +2530,15 @@ document.addEventListener('click',async ev=>{
       if(!s.cat){toast('เลือกหมวดหมู่ก่อนบันทึก');break}
       const mo=getM(key,true);const data={bank:(catById(s.t,s.cat)||{}).dep?(s.bank||''):'',d:s.d,t:s.t,cat:s.cat,amt,note:(s.note||'').trim(),tax:s.t==='in'?(s.tax||'none'):'',wh:s.t==='in'?num(s.wh):0};if(s.t==='in'&&s.cat==='salary'){data.tax='401';if(s.slip&&s.slip.on){const sl={};for(const k of [...SLIP_SPECIAL,...slipItems()]){const v=s.slip.v[k];if(v!==''&&v!=null)sl[k]=num(v)}data.slip=sl;data.wh=num(sl.wh)}else{data.slip=null;data.wh=0}}else data.slip=undefined;
       const bdg=totalBudget();const c0=s.t==='ex'?monthCalc(key):null;const exp0=c0?c0.exp:0;const cb=s.t==='ex'?num((S.catBudget||{})[s.cat]):0;const ce0=c0?(c0.byCat[s.cat]||0):0;
-      if(s.id){const e=mo.entries.find(x=>x.id===s.id);if(e)Object.assign(e,data)}else mo.entries.push(Object.assign({id:uidGen()},data));
+      let eid=s.id;if(s.id){const e=mo.entries.find(x=>x.id===s.id);if(e)Object.assign(e,data)}else{eid=uidGen();mo.entries.push(Object.assign({id:eid},data))}
+      if(s.t==='in'&&s.cat==='salary'){mo.entries=mo.entries.filter(x=>x.slipOf!==eid);if(s.slip&&s.slip.on)for(const x of (s.slip.ex||[])){const a=r2(num(x.amt));if(a<=0)continue;const c=catById('in',x.cat)||{};mo.entries.push({id:uidGen(),slipOf:eid,bank:data.bank,d:s.d,t:'in',cat:x.cat,amt:a,note:'ในสลิปเงินเดือน',tax:c.tax||'401',wh:0})}}
       UI.selDay=s.d;UI.esheet=s.inline?newInline(s.t,s.d):null;touch(key);render();let bn='';if(s.t==='ex'){const c1=monthCalc(key);const e1=c1.exp;const ce1=c1.byCat[s.cat]||0;const cn=(catById('ex',s.cat)||{}).name||'';
         if(cb&&ce0<=cb&&ce1>cb)bn=`บันทึกแล้ว · ${cn} เกินงบ ฿${fmt(ce1-cb)}`;else if(cb&&ce0<cb*.8&&ce1>=cb*.8)bn=`บันทึกแล้ว · ${cn} ใช้ไป ${Math.round(ce1/cb*100)}% ของงบ`;
         else if(bdg&&exp0<=bdg&&e1>bdg)bn='บันทึกแล้ว · ใช้เกินงบเดือนนี้แล้วนะคะ';else if(bdg&&exp0<bdg*.8&&e1>=bdg*.8&&e1<=bdg)bn='บันทึกแล้ว · ใช้ไปแล้ว 80% ของงบเดือนนี้';}
       toast(bn||(s.id?'แก้ไขรายการแล้ว':(s.t==='in'?'บันทึกรายรับแล้ว':'บันทึกรายจ่ายแล้ว')));break}
     case 'del-entry':{const mo=getM(key,true);const i=mo.entries.findIndex(e=>e.id===b.dataset.id);if(i<0)break;UI.lastUndo={key,data:clone(mo)};mo.entries.splice(i,1);touch(key);render();toast('ลบรายการแล้ว',true);break}
     case 'esheet-del':{const mo=getM(key,true);const i=mo.entries.findIndex(e=>e.id===UI.esheet.id);UI.esheet=null;if(i<0){render();break}
-      UI.lastUndo={key,data:clone(mo)};mo.entries.splice(i,1);touch(key);render();toast('ลบรายการแล้ว',true);break}
+      UI.lastUndo={key,data:clone(mo)};const did=mo.entries[i].id;mo.entries.splice(i,1);mo.entries=mo.entries.filter(x=>x.slipOf!==did);touch(key);render();toast('ลบรายการแล้ว',true);break}
     case 'del-cat':{const t=b.dataset.t,id=b.dataset.id;const ci=S.catsCustom.findIndex(c=>c.t===t&&c.id===id);
       if(ci>=0)S.catsCustom.splice(ci,1);else S.catsHidden.push(t+':'+id);touch('settings');render();toast('ลบหมวดหมู่แล้ว');break}
     case 'restore-cats':S.catsHidden=[];touch('settings');render();break;
@@ -2622,8 +2651,10 @@ document.addEventListener('input',ev=>{
     {const id=t.dataset.pay;const st=typeById(id);const def=st?defRate(st,isHol(UI.y,UI.m,+d,mo),isOTs(mo,d,id)):0;mo.pay[d]=mo.pay[d]||{};
       if(t.value.trim()===''||num(t.value)===def)delete mo.pay[d][id];else mo.pay[d][id]=num(t.value);if(!Object.keys(mo.pay[d]).length)delete mo.pay[d]}
     touch(key);const el=$('#day-pay');if(el)el.textContent='฿'+fmt(dayPay(mo,d,isHol(UI.y,UI.m,+d,mo)));needRender=true;return}
+  if(t.dataset.slipx!=null&&UI.esheet&&UI.esheet.slip){const x=(UI.esheet.slip.ex||[])[+t.dataset.slipx];if(x)x.amt=t.value;slipRefresh();return}
+  if(t.id==='sl-real'&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.net=t.value;slipRefresh();return}
   if(t.dataset.slip&&UI.esheet&&UI.esheet.slip){UI.esheet.slip.v[t.dataset.slip]=t.value;if(UI.esheet.slip.auto)UI.esheet.slip.auto[t.dataset.slip]=false;slipRefresh();return}
-  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;{const h=$('.qe-hint');if(h&&!UI.esheet.id)h.textContent=num(t.value)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
+  if(t.id==='e-amt'&&UI.esheet){UI.esheet.amt=t.value;slipRefresh();{const h=$('.qe-hint');if(h&&!UI.esheet.id)h.textContent=num(t.value)>0?'แตะหมวดเพื่อบันทึกทันที ✨':'ใส่จำนวนเงิน แล้วแตะหมวด · บันทึกในแตะเดียว'}if(UI.esheet.slip){const sl=UI.esheet.slip,A=sl.auto||{},amt=num(t.value);if(A.sso&&S.sso){sl.v.sso=Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage));const i=document.querySelector('[data-slip=sso]');if(i)i.value=sl.v.sso}if(A.pvd&&num(S.pvdPct)){sl.v.pvd=r2(amt*num(S.pvdPct)/100);const i=document.querySelector('[data-slip=pvd]');if(i)i.value=sl.v.pvd}slipRefresh()}const on=num(t.value)>0;const cs=$('#catsec'),ch=$('#cathint');if(cs&&cs.hidden===on){cs.hidden=!on;if(ch)ch.hidden=on;if(on)paintIcons()}return}
   if(t.id==='e-q'&&UI.esheet){UI.esheet.q=t.value;regrid();return}
   if(t.id==='what'){const box=$('#taxResults');box.dataset.what=t.value;const W=num(t.value);const r=taxCalc(UI.ty);const w=taxCalc(UI.ty,{other:W});
     $('#what-v').textContent='฿'+fmt(W);$('#what-r').textContent=`฿${fmt(w.tax)} (ประหยัด ฿${fmt(r.tax-w.tax)})`}
