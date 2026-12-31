@@ -792,6 +792,8 @@ html.fitpage #view .cal{grid-template-rows:auto repeat(var(--rows,5),minmax(40px
 .slogan .s1,.slogan .s3{color:#4B5563!important}.slogan .s2{color:#2C7A72!important}
 .setlogo img{width:min(300px,86%)!important;border-radius:20px!important;box-shadow:none!important;border:1px solid var(--line);padding:4px 8px!important}
 .hero-card .char{width:min(30%,120px)!important;right:16px!important;bottom:16px!important;opacity:.9}
+.slipmode{display:flex;flex-direction:column;gap:6px;font-size:13.5px}.slipmode .seg{width:100%}.slipmode .seg button{flex:1;white-space:nowrap}
+.toast button{white-space:nowrap}
 </style>
 
 <div class="wrap">
@@ -1756,6 +1758,8 @@ function computeAlerts(){const A=[];const t0=new Date();t0.setHours(0,0,0,0);con
   const tmo=M[mkey(t0.getFullYear(),t0.getMonth()+1)];const td=tmo&&tmo.todos?(tmo.todos[pad(t0.getDate())]||[]).filter(x=>!x.done):[];
   if(td.length)A.push({lvl:'info',ic:'📝',t:`งานวันนี้ค้าง ${td.length} รายการ`,sub:td.slice(0,2).map(x=>x.t||x.text||'').join(' · '),go:'today'});
   for(const x of S.nw.debts){if(num(x.amt)<=0)continue;const di=dueInfo(x);if(di&&di.cls&&di.cls!=='ok')A.push({lvl:'warn',ic:'💳',t:`${x.name||'หนี้'} ${di.t}`,sub:`ค่างวด ฿${fmt(num(x.pay))}`,go:'debt'})}
+  {const y=t0.getFullYear(),m=t0.getMonth()+1,pd=payDayOf(y,m);const has=((M[mkey(y,m)]||{}).entries||[]).some(e=>e.t==='in'&&e.cat==='salary');
+   if(!has&&num(S.salary)>0&&t0.getDate()>=pd-1)A.push({lvl:'warn',ic:'🧾',t:t0.getDate()>=pd?'เงินเดือนเข้าแล้ว? กรอกสลิปเดือนนี้':'พรุ่งนี้เงินเดือนเข้า',sub:`วันที่ ${pd} ${TH_M[m-1]} · แตะเพื่อกรอกรายการหักตามสลิป`,go:'slip'})}
   const c=cneuCalc();if(c.lvl==='bad'||c.lvl==='warn')A.push({lvl:c.lvl,ic:'🎓',t:`CNEU ยังขาด ${fmt(c.remain)} หน่วย`,sub:c.exp?`ใบอนุญาตหมดอายุ ${thDate(S.cneu.exp)} (อีก ${c.mLeft} เดือน)`:'',go:'cneu'});
   const o={bad:0,warn:1,info:2};return A.sort((a,b)=>o[a.lvl]-o[b.lvl])}
 const alertKey=a=>{const str=a.t+'|'+(a.sub||'')+'|'+(a.d||'');let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return 'a'+(h>>>0).toString(36)};
@@ -1953,10 +1957,13 @@ function slipItems(){const L=Array.isArray(S.slipItems)?S.slipItems:(S.empType==
 const slipLab=k=>({wh:'ภาษีหัก ณ ที่จ่าย',sso:'ประกันสังคม',pvd:S.empType==='gov'?'กบข.':'กองทุนสำรองฯ / กบข.',util:'ค่าสาธารณูปโภค (ไฟ/น้ำ)',home:'ค่าผ่อนบ้าน / คอนโด',coop:'ค่าผ่อนหนี้สหกรณ์',edu:'เงินกู้ กยศ. / กรอ.',coopdep:'สหกรณ์ออมทรัพย์ (ฝาก)'})[k]||((catById('ex',k)||{}).name||k);
 function slipLast(id){const ks=Object.keys(M).sort().reverse();for(const k of ks){const L=(M[k].entries||[]).filter(e=>e.cat==='salary'&&e.slip&&e.id!==id);if(L.length){const e=L[L.length-1];const xs=(M[k].entries||[]).filter(x=>x.slipOf===e.id).map(x=>({cat:x.cat,amt:''}));return {v:e.slip,xs}}}return null}
 const SLIP_XCATS=()=>S.empType==='gov'?['g_pts','g_ot','g_pos','g_p4p','g_cost','g_f11','ot','extra']:['ot','extra','bonus','commission','wother'];
+const payDayOf=(y,m)=>{const dim=new Date(y,m,0).getDate();const p=Math.round(num(S.payDay??30));return p>=1&&p<=31?Math.min(p,dim):dim};
+const slipBlank=()=>S.slipMode==='blank';
 function slipPrefill(s){const amt=num(s.amt)||num(S.salary);if(!num(s.amt)&&amt)s.amt=String(amt);
   const L0=slipLast(s.id);let last=L0?L0.v:null;
   const v={};v.wh=last&&last.wh!=null?last.wh:(num(S.whDefault)||'');v.sso=last&&last.sso!=null?last.sso:(S.sso?Math.round(0.05*Math.min(Math.max(amt,SSO_MIN_WAGE),taxRule(UI.y).ssoWage)):'');
   v.pvd=last&&last.pvd!=null?last.pvd:(num(S.pvdPct)?r2(amt*num(S.pvdPct)/100):'');for(const k of slipItems())v[k]=last&&last[k]!=null?last[k]:'';
+  if(slipBlank()){v.wh='';for(const k of slipItems())v[k]=''}
   s.slip={on:true,v,last:last||null,ex:L0?L0.xs:[],auto:{sso:!(last&&last.sso!=null),pvd:!(last&&last.pvd!=null)}}}
 function slipCalc(s){const sl=s.slip;const keys=[...SLIP_SPECIAL,...slipItems()];const tot=sum(keys.map(k=>num(sl.v[k])));const xin=sum((sl.ex||[]).map(x=>num(x.amt)));const net=r2(num(s.amt)+xin-tot);const real=sl.net===''||sl.net==null?null:num(sl.net);return {keys,tot,xin,net,real,diff:real==null?0:r2(net-real)}}
 function slipPanel(s){const sl=s.slip||{on:true,v:{}};if(!sl.ex)sl.ex=[];const C=slipCalc(Object.assign({},s,{slip:sl}));const {keys,tot,xin,net}=C;const last=sl.last||null;
@@ -1965,7 +1972,7 @@ function slipPanel(s){const sl=s.slip||{on:true,v:{}};if(!sl.ex)sl.ex=[];const C
   const row=k=>`<label class="sl-r ${chg(k)?'chg':''}" data-slr="${k}"><span>${esc(slipLab(k))}${last&&last[k]!=null?`<em>เดือนก่อน ${fmt(last[k])}</em>`:''}</span><input class="num" data-slip="${k}" inputmode="decimal" value="${esc(sl.v[k]===0?'0':(sl.v[k]??''))}" placeholder="${last&&last[k]!=null?fmt(last[k]):'0.00'}"></label>`;
   const xc=SLIP_XCATS().filter(id=>catById('in',id));
   return `<div class="slipbox ${sl.on?'':'off'}"><div class="sl-h"><span><img src="${IMG.slip}" alt="">กรอกตามสลิปเงินเดือน</span><button type="button" class="tgl ${sl.on?'on':''}" data-act="slip-tog" role="switch" aria-checked="${sl.on}" aria-label="เปิดรายการหัก"><i></i></button></div>
-    ${sl.on?`${last?'<p class="sl-tip">✨ ใช้ยอดเดือนก่อนให้แล้ว · แก้เฉพาะช่องที่เปลี่ยน</p>':''}
+    ${sl.on?`${last?`<p class="sl-tip">${slipBlank()?'✍️ กรอกยอดตามสลิปเดือนนี้ · ตัวเลขจางๆ คือยอดเดือนก่อน':'✨ ใช้ยอดเดือนก่อนให้แล้ว · แก้เฉพาะช่องที่เปลี่ยน'} <button type="button" class="lnk" data-act="slip-mode">${slipBlank()?'ใช้ยอดเดือนก่อน':'ล้างให้กรอกเอง'}</button></p>`:''}
     <div class="sl-cap">รายได้อื่นในสลิป <small>(ตกเบิก พ.ต.ส. · OT ฯลฯ)</small></div>
     ${sl.ex.length?`<div class="sl-rows">${sl.ex.map((x,i)=>`<div class="sl-r sl-x"><span>${esc((catById('in',x.cat)||{}).name||x.cat)}</span><input class="num" data-slipx="${i}" inputmode="decimal" value="${esc(x.amt??'')}" placeholder="0.00"><button type="button" class="sl-del" data-act="slipx-del" data-i="${i}" aria-label="ลบ">×</button></div>`).join('')}</div>`:''}
     <div class="sl-chips">${xc.slice(0,s.slipXAll?99:4).map(id=>`<button type="button" data-act="slipx-add" data-id="${id}">+ ${esc((catById('in',id)||{}).name.replace('ค่าตอบแทน','').trim()||id)}</button>`).join('')}${xc.length>4&&!s.slipXAll?'<button type="button" data-act="slipx-all">อื่นๆ…</button>':''}</div>
@@ -2310,6 +2317,10 @@ function settingsAll(){
       <div><label>กองทุนสำรองเลี้ยงชีพ / กบข. (% ของเงินเดือน)<input class="num" data-set="pvdPct" inputmode="decimal" value="${S.pvdPct||''}" placeholder="เช่น 3 หรือ 10"><span class="pvd-calc small">${pvdText()}</span></label>
     <div class="pvd-chips">${[2,3,5,10,15].map(v=>`<button class="tbtn ${num(S.pvdPct)===v?'on':''}" data-act="pvd-pick" data-v="${v}">${v}%</button>`).join('')}</div></div>
     </div>
+    <div class="lagbox"><div class="lag-h">สลิปเงินเดือน <span class="muted small">กรอกเองทุกเดือนตอนเงินเข้า</span></div>
+      <label class="lag-row"><span>วันเงินเดือนเข้า</span><select data-payday>${Array.from({length:31},(_,i)=>i+1).map(d=>`<option value="${d}" ${Math.round(num(S.payDay??30))===d?'selected':''}>วันที่ ${d}</option>`).join('')}<option value="0" ${Math.round(num(S.payDay??30))===0?'selected':''}>วันสุดท้ายของเดือน</option></select></label>
+      <div class="slipmode"><span>ตอนเปิดสลิป ให้ช่องรายการหัก</span><div class="seg"><button type="button" class="${slipBlank()?'':'on'}" data-act="slipmode-set" data-v="last">ใส่ยอดเดือนก่อนไว้</button><button type="button" class="${slipBlank()?'on':''}" data-act="slipmode-set" data-v="blank">ว่างไว้ กรอกเอง</button></div></div>
+      <p class="small muted" style="margin:0">ถึงวันเงินเข้า แอปจะเตือนให้กรอกสลิป · รายการหักลงวันที่นั้นให้อัตโนมัติ</p></div>
     <div class="lagbox"><div class="lag-h">รอบการจ่าย <span class="muted small">เงินเข้าบัญชีเดือนไหน</span></div>
       ${PAY_ITEMS.map(([k,l])=>`<label class="lag-row"><span>${l}</span><select data-lag="${k}">${LAG_LAB.map((t,i)=>`<option value="${i}" ${payLag(k)===i?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}
       <p class="small muted" style="margin:0">เช่น ทำเวร ต.ค. ได้เงิน พ.ย. = เลือก "เดือนถัดไป" · การเงินและภาษีคิดตามเดือนที่เงินเข้าจริง</p></div>
@@ -2522,6 +2533,10 @@ document.addEventListener('click',async ev=>{
     case 'slip-tog':{captureSheet();const s=UI.esheet;if(!s.slip)slipPrefill(s);else s.slip.on=!s.slip.on;refreshForm();break}
     case 'slip-edit':captureSheet();UI.esheet.slipEdit=!UI.esheet.slipEdit;refreshForm();break;
     case 'slipx-add':{captureSheet();const s=UI.esheet;if(!s.slip)break;s.slip.ex=s.slip.ex||[];s.slip.ex.push({cat:b.dataset.id,amt:''});refreshForm();const L=document.querySelectorAll('[data-slipx]');if(L.length)L[L.length-1].focus();break}
+    case 'slipmode-set':S.slipMode=b.dataset.v;touch('settings');render();break;
+    case 'slip-mode':{captureSheet();S.slipMode=slipBlank()?'last':'blank';touch('settings');const s=UI.esheet;const ex=s.slip&&s.slip.ex;const net=s.slip&&s.slip.net;slipPrefill(s);if(ex)s.slip.ex=ex;if(net!=null)s.slip.net=net;refreshForm();toast(slipBlank()?'ต่อไปจะเปิดเป็นช่องว่างให้กรอกเอง':'ต่อไปจะใช้ยอดเดือนก่อนเป็นค่าตั้งต้น');break}
+    case 'payslip-now':{const t=new Date();UI.notif=false;UI.tab='money';UI.y=t.getFullYear();UI.m=t.getMonth()+1;const pd=pad(payDayOf(UI.y,UI.m));
+      UI.esheet=Object.assign(newInline('in',pd),{cat:'salary',tax:'401',amt:String(num(S.salary)||''),dayPicked:true});slipPrefill(UI.esheet);render();setTimeout(()=>{const f=document.querySelector('[data-slip]')||$('#e-amt');if(f)f.scrollIntoView({block:'center'})},80);break}
     case 'slipx-all':{captureSheet();UI.esheet.slipXAll=true;refreshForm();break}
     case 'slipx-del':{captureSheet();const s=UI.esheet;s.slip.ex.splice(+b.dataset.i,1);refreshForm();break}
     case 'slip-fix':{captureSheet();const s=UI.esheet;const C=slipCalc(s);const k=b.dataset.k;const nv=r2(num(s.slip.v[k])+C.diff);if(nv<0){toast('ปรับช่องนี้ไม่ได้ ยอดจะติดลบ');break}s.slip.v[k]=String(nv);if(s.slip.auto)s.slip.auto[k]=false;refreshForm();toast('ปรับ '+slipLab(k)+' เป็น ฿'+fmt(nv)+' แล้ว');break}
@@ -2530,11 +2545,11 @@ document.addEventListener('click',async ev=>{
     case 'guide-skip':S.guideDone=true;touch('settings');UI.guide=0;UI.setSec=null;UI.tab='roster';render();window.scrollTo(0,0);toast('พร้อมแล้ว! แตะเวรด้านบน แล้วแตะวันที่เพื่อลงเวร');break;
     case 'qe-cat':{captureSheet();const s=UI.esheet;const id=b.dataset.id;const c=catById(s.t,id);
       if(s.cat===id&&!s.id&&!(num(s.amt)>0)){s.cat=null;refreshForm();break}
-      s.cat=id;if(s.t==='in'&&c)s.tax=c.tax||'none';if(id==='salary'&&!s.slip)slipPrefill(s);
+      s.cat=id;if(s.t==='in'&&c)s.tax=c.tax||'none';if(id==='salary'&&!s.id&&!s.dayPicked)s.d=pad(payDayOf(UI.y,UI.m));if(id==='salary'&&!s.slip)slipPrefill(s);
       if(!s.id&&num(s.amt)>0&&!needsDetail(s.t,c)&&!(s.t==='in'&&(s.tax||'none')!=='none'&&s.whAsk)){
         refreshForm();const btn=document.querySelector('[data-act=save-entry]');if(btn){btn.click();const f=$('#eform');if(f){f.classList.remove('saved');void f.offsetWidth;f.classList.add('saved')}}break}
       refreshForm();if(!(num(s.amt)>0)){const a=$('#e-amt');if(a)a.focus()}break}
-    case 'qe-day':captureSheet();UI.esheet.d=b.dataset.v;refreshForm();break;
+    case 'qe-day':captureSheet();UI.esheet.d=b.dataset.v;UI.esheet.dayPicked=true;refreshForm();break;
     case 'qe-more':captureSheet();UI.esheet.more=!UI.esheet.more;refreshForm();if(UI.esheet.more){const n=$('#e-note');if(n)n.focus()}break;
     case 'es-tax':captureSheet();UI.esheet.tax=b.dataset.v;if(b.dataset.v==='none')UI.esheet.wh='';refreshForm();break;
     case 'es-type':captureSheet();UI.esheet.t=b.dataset.v;UI.esheet.cat=null;UI.esheet.pick=false;UI.esheet.adding=null;UI.esheet.q='';UI.esheet.tax=b.dataset.v==='in'?'401':'';refreshForm();break;
@@ -2582,6 +2597,7 @@ document.addEventListener('click',async ev=>{
     case 'notif-go':{const v=b.dataset.v;UI.notif=false;
       if(v==='day'&&b.dataset.d){const [y,m,d]=b.dataset.d.split('-').map(Number);UI.tab='roster';UI.y=y;UI.m=m;UI.paint=null;UI.sheet=pad(d);render()}
       else if(v==='debt'){UI.tab='money';UI.dsheet='debt';render()}
+      else if(v==='slip'){const x=document.createElement('button');x.dataset.act='payslip-now';document.body.appendChild(x);x.click();x.remove()}
       else if(v==='cneu'){UI.cneu=true;renderSheet()}
       else if(v==='today'){const t=new Date();UI.tab='roster';UI.y=t.getFullYear();UI.m=t.getMonth()+1;UI.sheet=pad(t.getDate());render()}
       else renderSheet();break}
@@ -2645,6 +2661,7 @@ document.addEventListener('change',ev=>{
   if(t.id==='set-email'){const em=t.value.trim().toLowerCase();if(em&&!EMAIL_RE.test(em)){toast('รูปแบบ Gmail ไม่ถูกต้อง');t.value=S.email||'';return}S.email=em;touch('settings');return}
   if(t.id==='set-name'){S.userName=t.value.trim();touch('settings');return}
   if(t.dataset.cbud){S.catBudget=Object.assign({},S.catBudget||{});const v=num(t.value);if(v>0)S.catBudget[t.dataset.cbud]=v;else delete S.catBudget[t.dataset.cbud];touch('settings');const e=$('#cb-tot');if(e)e.textContent='฿'+fmt(sum(cbList().map(x=>x[1])));return}
+  if(t.dataset.payday!=null){S.payDay=num(t.value);touch('settings');render();return}
   if(t.dataset.lag){S.payLag=Object.assign({},S.payLag||{});S.payLag[t.dataset.lag]=num(t.value);S.sample=false;touch('settings');render();return}
   if(t.id==='mp-ysel'){UI.mpy=+t.value;renderSheet();return}
   if(t.id==='e-day'&&UI.esheet&&UI.esheet.inline){captureSheet();refreshForm();return}
